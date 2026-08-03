@@ -28,6 +28,17 @@ function isHidden(flag) {
   return flag === true || flag === 'true';
 }
 
+// SVG icons keep their intrinsic 46x36 reference size; uploaded raster photos
+// get .card-photo so they fill the card box at that same aspect ratio.
+function isRaster(src) {
+  return /\.(png|jpe?g|gif|webp|avif|bmp)(\?.*)?$/i.test(String(src || ''));
+}
+
+function itemImgTag(item) {
+  const cls = isRaster(item.img) ? 'card-photo' : '';
+  return `<img class="${cls}" src="${esc(item.img)}" alt="${esc(item.nameEN)}" loading="lazy" decoding="async">`;
+}
+
 function generateIndex() {
   let html = indexTemplate;
   if (content.homepage.heroImg.match(/vid_/)) {
@@ -58,7 +69,7 @@ function generateMenuItems(category) {
         <div class="${cardClass}">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="${esc(item.img)}" alt="${esc(item.nameEN)}">
+              ${itemImgTag(item)}
             </div>
             <div class="card-info">
               <div class="item-title">${esc(item.nameFA)}</div>
@@ -87,7 +98,7 @@ function generateMenuItems(category) {
         <div class="${cardClass}">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="${esc(item.img)}" alt="${esc(item.nameEN)}">
+              ${itemImgTag(item)}
             </div>
             <div class="card-info">
               <div class="item-title">${esc(item.nameFA)}</div>

@@ -7,6 +7,7 @@ on:
       - 'data/content.json'
       - 'templates/**'
       - 'scripts/**'
+      - 'img/**'
   workflow_dispatch:
 jobs:
   build:
