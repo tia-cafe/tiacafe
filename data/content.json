@@ -684,7 +684,7 @@
             "nameFA": "شوکو کرم‌پاف",
             "nameEN": "Choco cream puff",
             "img": "/img/icon-menu.svg",
-            "price1": "357 T",
+            "price1": "387 T",
             "price2": "",
             "description": "هات چاکلت + مینی نون‌ خامه ای",
             "hidden": "false"
@@ -1276,5 +1276,5 @@
       }
     ]
   },
-  "sha": "bb2927c995e6105dc87eed5453f7c43d45582be0"
+  "sha": "579f4a52bf57f645d8813048afb4556d58386db2"
 }
