@@ -246,7 +246,7 @@
             "nameFA": "آیس آمریکانو",
             "nameEN": "Iced Americano",
             "img": "/img/icon-menu.svg",
-            "price1": "227 T",
+            "price1": "247 T",
             "price2": "",
             "description": "اسپرسو، آب و یخ",
             "hidden": "false"
@@ -455,7 +455,7 @@
             "nameFA": "چای سیاه",
             "nameEN": "Black Tea",
             "img": "/img/icon-menu.svg",
-            "price1": "127 T",
+            "price1": "137 T",
             "price2": "",
             "description": "چای دمی ایرانی، نبات، قند, کوکی",
             "hidden": "false"
@@ -465,7 +465,7 @@
             "nameFA": "چای تی آ",
             "nameEN": "Tia tea",
             "img": "/img/icon-menu.svg",
-            "price1": "227 T",
+            "price1": "237 T",
             "price2": "",
             "description": "چای سیاه دمی، گل‌ محمدی، دارچین، به لیمو، نبات‌، زعفران، کوکی",
             "hidden": "false"
@@ -475,7 +475,7 @@
             "nameFA": "چای سبز",
             "nameEN": "Green Tea",
             "img": "/img/icon-menu.svg",
-            "price1": "217 T",
+            "price1": "227 T",
             "price2": "",
             "description": "",
             "hidden": "false"
@@ -485,7 +485,7 @@
             "nameFA": "چای میوه‌ای",
             "nameEN": "Fruit Tea",
             "img": "/img/icon-menu.svg",
-            "price1": "277 T",
+            "price1": "287 T",
             "price2": "",
             "description": "توت فرنگی، سیب، عناب…",
             "hidden": "false"
@@ -495,7 +495,7 @@
             "nameFA": "دمنوش ریلکس",
             "nameEN": "Relaxing Herbal Tea",
             "img": "/img/icon-menu.svg",
-            "price1": "267 T",
+            "price1": "277 T",
             "price2": "",
             "description": "گل‌ گاو زبان، چای ترش، سنبل، به لیمو",
             "hidden": "false"
@@ -505,7 +505,7 @@
             "nameFA": "دمنوش سرماخوردگی",
             "nameEN": "Cold Relief Tea",
             "img": "/img/icon-menu.svg",
-            "price1": "267 T",
+            "price1": "277 T",
             "price2": "",
             "description": "زنجبیل، چای کوهی، آویشن",
             "hidden": "false"
@@ -515,7 +515,7 @@
             "nameFA": "چای زعفران ",
             "nameEN": "Saffron tea",
             "img": "/img/icon-menu.svg",
-            "price1": "207 T",
+            "price1": "237 T",
             "price2": "",
             "description": "چای سیاه دمی، پودر زعفران اعلاء (پک)، نبات، قند",
             "hidden": "false"
@@ -528,6 +528,36 @@
             "price1": "307 T",
             "price2": "",
             "description": "چای دمی ماچا",
+            "hidden": "false"
+          },
+          {
+            "id": "new-item-1797442484089",
+            "nameFA": "پیچ بلک تی",
+            "nameEN": "Peach black tea",
+            "img": "/img/icon-menu.svg",
+            "price1": "277 T",
+            "price2": "",
+            "description": "ترکیبی از چای سیاه، هلو خشک، زردالو، پودراستویا \nخواص: در کاهش چربی قند خون و ضد عفونی کردن دستگاه گوارش موثر است",
+            "hidden": "false"
+          },
+          {
+            "id": "new-item-1797442707208",
+            "nameFA": "گلدن وانیلا",
+            "nameEN": "Golden vanilla",
+            "img": "/img/icon-menu.svg",
+            "price1": "277 T",
+            "price2": "",
+            "description": "ترکیبی از سیب‌زرد، میخک، وانیل، دارچین، و شیرین بیان.\nخواص: آنتی اکسیدانی ، تقویت سیستم ایمنی، وسلامت قلب کمک میکند",
+            "hidden": "false"
+          },
+          {
+            "id": "new-item-1797442865720",
+            "nameFA": "استرابری کیس",
+            "nameEN": "Strawberry kiss",
+            "img": "/img/icon-menu.svg",
+            "price1": "277 T",
+            "price2": "",
+            "description": "ترکیبی از انبه، آناناس، توت فرنگی، سیب، آلوئه‌ورا، پاپایا، شیرین بیان.\nخواص: سرشار از آنتی اکسیدان، تراوت بخش، کاهش خستگی و افزایش شادابی",
             "hidden": "false"
           }
         ]
@@ -1286,5 +1316,5 @@
       }
     ]
   },
-  "sha": "f910ff0d72dd6035e5136a2dc1947b25f1162d23"
+  "sha": "2272ab28694196a1a317caddd8ebc6fdbabef006"
 }
