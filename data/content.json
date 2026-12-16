@@ -580,16 +580,6 @@
             "hidden": "false"
           },
           {
-            "id": "matcha-latte",
-            "nameFA": "ماچا لاته",
-            "nameEN": "Matcha Latte",
-            "img": "/img/icon-menu.svg",
-            "price1": "357 T",
-            "price2": "",
-            "description": "ماچا، شیر داغ \nتاپینگ: سیروپ دلخواه",
-            "hidden": "false"
-          },
-          {
             "id": "masala-chai",
             "nameFA": "چای ماسالا",
             "nameEN": "Masala Chai",
@@ -650,16 +640,6 @@
             "hidden": "false"
           },
           {
-            "id": "new-item-1771236759834",
-            "nameFA": "لاته اسپرولینا",
-            "nameEN": "Latte esperolina",
-            "img": "/img/icon-menu.svg",
-            "price1": "357 T",
-            "price2": "",
-            "description": "اسپرولینا، شیر",
-            "hidden": "false"
-          },
-          {
             "id": "new-item-1791053165793",
             "nameFA": "وایت پینات",
             "nameEN": "Withe peanut ",
@@ -691,12 +671,22 @@
           },
           {
             "id": "new-item-1797432099373",
-            "nameFA": "",
-            "nameEN": "New Item",
+            "nameFA": "منگو چاکلت",
+            "nameEN": "Mango chocolate ",
             "img": "/img/icon-menu.svg",
-            "price1": "",
+            "price1": "337 T",
             "price2": "",
-            "description": "",
+            "description": "پودر شکلات سفید، طعم دهنده انبه، تیکه های میوه انبه، شیر",
+            "hidden": "false"
+          },
+          {
+            "id": "new-item-1797439708547",
+            "nameFA": "کوکونات چاکلت",
+            "nameEN": "Coconut chocolate ",
+            "img": "/img/icon-menu.svg",
+            "price1": "337 T",
+            "price2": "",
+            "description": "پودر شکلات، طعم دهنده نارگیل، تیکه های میوه نارگیل، شیر",
             "hidden": "false"
           }
         ]
@@ -1286,5 +1276,5 @@
       }
     ]
   },
-  "sha": "7ca98c45c03f44791c0168f59e420a97c95ef132"
+  "sha": "bc8113dc066b2c0518d021f4706367c81a038cd6"
 }
