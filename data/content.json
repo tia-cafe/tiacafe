@@ -114,19 +114,9 @@
             "hidden": "false"
           },
           {
-            "id": "item-1778625602207",
-            "nameFA": "کورتادو",
-            "nameEN": "Kortado",
-            "img": "/img/icon-menu.svg",
-            "price1": "287 T",
-            "price2": "",
-            "description": "اسپرسو، شیر",
-            "hidden": "false"
-          },
-          {
             "id": "item-1778625646001",
             "nameFA": "سینامون لاته",
-            "nameEN": "",
+            "nameEN": "Sinamon latte",
             "img": "/img/icon-menu.svg",
             "price1": "347 T",
             "price2": "",
@@ -135,8 +125,8 @@
           },
           {
             "id": "item-1778628371940",
-            "nameFA": "لاته عسل دارچین",
-            "nameEN": "New Item",
+            "nameFA": "هانی لاته",
+            "nameEN": "Honey late ",
             "img": "/img/icon-menu.svg",
             "price1": "357 T",
             "price2": "",
@@ -150,7 +140,7 @@
             "img": "/img/icon-menu.svg",
             "price1": "357 T",
             "price2": "",
-            "description": "",
+            "description": "پودر اسپرولینا، شیرگرم شده با فوم",
             "hidden": "false"
           },
           {
@@ -160,7 +150,7 @@
             "img": "/img/icon-menu.svg",
             "price1": "357 T",
             "price2": "",
-            "description": "",
+            "description": "پودر دمی تارو، شیرگرم شده با فوم",
             "hidden": "false"
           },
           {
@@ -171,6 +161,16 @@
             "price1": "357 T",
             "price2": "",
             "description": "پودر اوبه دم‌اوری شده، شیر گرم شده با فوم",
+            "hidden": "false"
+          },
+          {
+            "id": "new-item-1797440233328",
+            "nameFA": "ماچا لاته",
+            "nameEN": "Macha latte",
+            "img": "/img/icon-menu.svg",
+            "price1": "357",
+            "price2": "",
+            "description": "پودر ماچا دم اوری شده، شیر گرم شده با فوم",
             "hidden": "false"
           }
         ]
@@ -1276,5 +1276,5 @@
       }
     ]
   },
-  "sha": "b91c407a3bce3b6dde291e0beb3915dcc08254a8"
+  "sha": "a043c080423fc1278045c86596eb49bc21ef4d06"
 }
