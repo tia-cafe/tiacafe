@@ -544,7 +544,7 @@
             "nameFA": "هات چاکلت",
             "nameEN": "Hot Chocolate",
             "img": "/img/icon-menu.svg",
-            "price1": "287 T",
+            "price1": "327 T",
             "price2": "",
             "description": "شکلات غلیظ شده با شیر و خامه",
             "hidden": "false"
@@ -554,7 +554,7 @@
             "nameFA": "وایت چاکلت",
             "nameEN": "White Chocolate",
             "img": "/img/icon-menu.svg",
-            "price1": "287 T",
+            "price1": "327 T",
             "price2": "",
             "description": "شکلات سفید غلیظ شده با شیر",
             "hidden": "false"
@@ -564,7 +564,7 @@
             "nameFA": "پینک چاکلت",
             "nameEN": "Pink Chocolate",
             "img": "/img/icon-menu.svg",
-            "price1": "287 T ",
+            "price1": "327 T ",
             "price2": "",
             "description": "شکلات صورتی غلیظ شده با شیر",
             "hidden": "false"
@@ -574,7 +574,7 @@
             "nameFA": "بلو چاکلت",
             "nameEN": "Blue Chocolate",
             "img": "/img/icon-menu.svg",
-            "price1": "287 T",
+            "price1": "327 T",
             "price2": "",
             "description": "شکلات آبی غلیظ شده با شیر",
             "hidden": "false"
@@ -584,7 +584,7 @@
             "nameFA": "چای ماسالا",
             "nameEN": "Masala Chai",
             "img": "/img/icon-menu.svg",
-            "price1": "277 T",
+            "price1": "299 T",
             "price2": "",
             "description": "پودر چای ماسالا، شیر داغ",
             "hidden": "false"
@@ -594,7 +594,7 @@
             "nameFA": "چای کرک",
             "nameEN": "Karak Tea",
             "img": "/img/icon-menu.svg",
-            "price1": "277 T",
+            "price1": "299 T",
             "price2": "",
             "description": "پودر چای کرک ، شیر داغ",
             "hidden": "false"
@@ -604,7 +604,7 @@
             "nameFA": "هات لوتوس",
             "nameEN": "Hot lotus ",
             "img": "/img/icon-menu.svg",
-            "price1": "337 T",
+            "price1": "357 T",
             "price2": "",
             "description": "کرم بیسکوئیت لوتوس، شیر داغ",
             "hidden": "false"
@@ -614,7 +614,7 @@
             "nameFA": "هات پسته",
             "nameEN": "Hot Pistachio",
             "img": "/img/icon-menu.svg",
-            "price1": "337 T",
+            "price1": "367 T",
             "price2": "",
             "description": "کرم پسته، پودر پسته، شیر داغ ",
             "hidden": "false"
@@ -624,7 +624,7 @@
             "nameFA": "چاکلت فندوقی",
             "nameEN": "chokolate hazelnut",
             "img": "/img/icon-menu.svg",
-            "price1": "337 T",
+            "price1": "357 T",
             "price2": "",
             "description": "پودر کاکائو، طعم دهنده فندوق، طعم دهنده وانیل، پودر فندوق ، شیر",
             "hidden": "false"
@@ -634,7 +634,7 @@
             "nameFA": "دارک چاکلت",
             "nameEN": "Dark chocolate ",
             "img": "/img/icon-menu.svg",
-            "price1": "337 T",
+            "price1": "357 T",
             "price2": "",
             "description": "پودر شکلات تلخ، شیر",
             "hidden": "false"
@@ -644,7 +644,7 @@
             "nameFA": "وایت پینات",
             "nameEN": "Withe peanut ",
             "img": "/img/icon-menu.svg",
-            "price1": "337 T",
+            "price1": "357 T",
             "price2": "",
             "description": "پودر شکلات سفید، کره بادام زمینی، تیکه های بادام زمینی، شیر",
             "hidden": "false"
@@ -654,7 +654,7 @@
             "nameFA": "هات اسنیکرز ",
             "nameEN": "Hot snichers",
             "img": "/img/icon-menu.svg",
-            "price1": "337 T",
+            "price1": "367 T",
             "price2": "",
             "description": "پودر کاکائو، کارامل، تیکه های بادام‌زمینی، کرم بادام زمینی، شیر",
             "hidden": "false"
@@ -674,7 +674,7 @@
             "nameFA": "منگو چاکلت",
             "nameEN": "Mango chocolate ",
             "img": "/img/icon-menu.svg",
-            "price1": "337 T",
+            "price1": "357 T",
             "price2": "",
             "description": "پودر شکلات سفید، طعم دهنده انبه، تیکه های میوه انبه، شیر",
             "hidden": "false"
@@ -684,7 +684,7 @@
             "nameFA": "کوکونات چاکلت",
             "nameEN": "Coconut chocolate ",
             "img": "/img/icon-menu.svg",
-            "price1": "337 T",
+            "price1": "357 T",
             "price2": "",
             "description": "پودر شکلات، طعم دهنده نارگیل، تیکه های میوه نارگیل، شیر",
             "hidden": "false"
@@ -1276,5 +1276,5 @@
       }
     ]
   },
-  "sha": "a043c080423fc1278045c86596eb49bc21ef4d06"
+  "sha": "1c34956d0509327f9966cb07d9b754877dda8442"
 }
