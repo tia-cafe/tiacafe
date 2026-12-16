@@ -18,7 +18,7 @@
             "nameFA": "اسپرسو ",
             "nameEN": "Espresso",
             "img": "/img/icon-menu.svg",
-            "price1": "217 T",
+            "price1": "237 T",
             "price2": "",
             "description": "۴۰ گرم عصاره قهوه ۷۰/۳۰ عربیکا",
             "hidden": "false"
@@ -28,7 +28,7 @@
             "nameFA": "آمریکانو",
             "nameEN": "Americano",
             "img": "/img/icon-menu.svg",
-            "price1": "227T",
+            "price1": "247 T",
             "price2": "",
             "description": "اسپرسو، آبجوش",
             "hidden": "false"
@@ -38,7 +38,7 @@
             "nameFA": "لاته",
             "nameEN": "Latte",
             "img": "/img/icon-menu.svg",
-            "price1": "317 T",
+            "price1": "327 T",
             "price2": "",
             "description": "اسپرسو، شیر",
             "hidden": "false"
@@ -48,7 +48,7 @@
             "nameFA": "کاپوچینو",
             "nameEN": "Cappuccino",
             "img": "/img/icon-menu.svg",
-            "price1": "297 T",
+            "price1": "307 T",
             "price2": "",
             "description": "اسپرسو، شیر",
             "hidden": "false"
@@ -128,7 +128,7 @@
             "nameFA": "هانی لاته",
             "nameEN": "Honey late ",
             "img": "/img/icon-menu.svg",
-            "price1": "357 T",
+            "price1": "347 T",
             "price2": "",
             "description": "اسپرسو، شیر، پودر دارچین، عسل",
             "hidden": "false"
@@ -687,6 +687,16 @@
             "price1": "357 T",
             "price2": "",
             "description": "پودر شکلات، طعم دهنده نارگیل، تیکه های میوه نارگیل، شیر",
+            "hidden": "false"
+          },
+          {
+            "id": "new-item-1797441514402",
+            "nameFA": "مارش چاکلت",
+            "nameEN": "Marsh chocolate ",
+            "img": "/img/icon-menu.svg",
+            "price1": "367 T",
+            "price2": "",
+            "description": "مارش مالو، پودر شکلات غلیظ شده با شیر گرم",
             "hidden": "false"
           }
         ]
@@ -1276,5 +1286,5 @@
       }
     ]
   },
-  "sha": "214dc40bd0591e354b5dc2b24172989cf234f655"
+  "sha": "f910ff0d72dd6035e5136a2dc1947b25f1162d23"
 }
