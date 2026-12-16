@@ -591,7 +591,7 @@
           },
           {
             "id": "masala-chai",
-            "nameFA": "ماسالا",
+            "nameFA": "چای ماسالا",
             "nameEN": "Masala Chai",
             "img": "/img/icon-menu.svg",
             "price1": "277 T",
@@ -631,22 +631,22 @@
           },
           {
             "id": "new-item-1771235231270",
-            "nameFA": "هات چاکلت فندوقی",
-            "nameEN": "Hot chokolate hazelnut",
+            "nameFA": "چاکلت فندوقی",
+            "nameEN": "chokolate hazelnut",
             "img": "/img/icon-menu.svg",
-            "price1": "327 T",
+            "price1": "337 T",
             "price2": "",
-            "description": "شکلات غلیظ شده با شیر، سیروپ فندوق",
+            "description": "پودر کاکائو، طعم دهنده فندوق، طعم دهنده وانیل، پودر فندوق ، شیر",
             "hidden": "false"
           },
           {
             "id": "new-item-1771235350630",
-            "nameFA": "شیر عسلی",
-            "nameEN": "Honey milk",
+            "nameFA": "دارک چاکلت",
+            "nameEN": "Dark chocolate ",
             "img": "/img/icon-menu.svg",
-            "price1": "247 T",
+            "price1": "337 T",
             "price2": "",
-            "description": "شیر داغ، شیر عسلی، عسل",
+            "description": "پودر شکلات تلخ، شیر",
             "hidden": "false"
           },
           {
@@ -666,7 +666,7 @@
             "img": "/img/icon-menu.svg",
             "price1": "337 T",
             "price2": "",
-            "description": "",
+            "description": "پودر شکلات سفید، کره بادام زمینی، تیکه های بادام زمینی، شیر",
             "hidden": "false"
           },
           {
@@ -676,7 +676,7 @@
             "img": "/img/icon-menu.svg",
             "price1": "337 T",
             "price2": "",
-            "description": "",
+            "description": "پودر کاکائو، کارامل، تیکه های بادام‌زمینی، کرم بادام زمینی، شیر",
             "hidden": "false"
           },
           {
@@ -687,6 +687,16 @@
             "price1": "387 T",
             "price2": "",
             "description": "هات چاکلت + مینی نون‌ خامه ای",
+            "hidden": "false"
+          },
+          {
+            "id": "new-item-1797432099373",
+            "nameFA": "",
+            "nameEN": "New Item",
+            "img": "/img/icon-menu.svg",
+            "price1": "",
+            "price2": "",
+            "description": "",
             "hidden": "false"
           }
         ]
@@ -1276,5 +1286,5 @@
       }
     ]
   },
-  "sha": "579f4a52bf57f645d8813048afb4556d58386db2"
+  "sha": "7ca98c45c03f44791c0168f59e420a97c95ef132"
 }
