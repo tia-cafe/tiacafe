@@ -994,7 +994,7 @@
             "price1": "317 T",
             "price2": "",
             "description": "",
-            "hidden": "false"
+            "hidden": "true"
           },
           {
             "id": "new-item-1771236266482",
@@ -1004,7 +1004,7 @@
             "price1": "327 T",
             "price2": "",
             "description": "",
-            "hidden": "false"
+            "hidden": "true"
           },
           {
             "id": "new-item-1771236386540",
@@ -1014,7 +1014,7 @@
             "price1": "297 T",
             "price2": "",
             "description": "",
-            "hidden": "false"
+            "hidden": "true"
           },
           {
             "id": "new-item-1786475289336",
@@ -1024,7 +1024,7 @@
             "price1": "297 T",
             "price2": "",
             "description": "",
-            "hidden": "false"
+            "hidden": "true"
           },
           {
             "id": "new-item-1786475316354",
@@ -1044,17 +1044,17 @@
             "price1": "287 T",
             "price2": "",
             "description": "",
-            "hidden": "false"
+            "hidden": "true"
           },
           {
             "id": "new-item-1787390147475",
             "nameFA": "جار‌کیک شکلاتی",
             "nameEN": "New Item",
             "img": "/img/icon-menu.svg",
-            "price1": "287 T",
+            "price1": "297 T",
             "price2": "",
             "description": "",
-            "hidden": "true"
+            "hidden": "false"
           },
           {
             "id": "new-item-1787390176797",
@@ -1071,40 +1071,10 @@
             "nameFA": "براونی کلاود",
             "nameEN": "Brwonie cloud",
             "img": "/img/icon-menu.svg",
-            "price1": "437 T",
+            "price1": "537 T",
             "price2": "",
             "description": "دسر نرم، لطیف با براونی و بستنی وانیل و کاکائو",
-            "hidden": "true"
-          },
-          {
-            "id": "new-item-1791554637450",
-            "nameFA": "کروسان پسته ",
-            "nameEN": "Pistachio croissant",
-            "img": "/img/icon-menu.svg",
-            "price1": "257 T",
-            "price2": "",
-            "description": "",
-            "hidden": "true"
-          },
-          {
-            "id": "new-item-1791554973168",
-            "nameFA": "کروسان دبل چاکلت ",
-            "nameEN": "Duuble choco croissant",
-            "img": "/img/icon-menu.svg",
-            "price1": "257 T",
-            "price2": "",
-            "description": "",
-            "hidden": "true"
-          },
-          {
-            "id": "new-item-1791555025678",
-            "nameFA": "کروسان شکلاتی ",
-            "nameEN": "Choco croissant",
-            "img": "/img/icon-menu.svg",
-            "price1": "217 T",
-            "price2": "",
-            "description": "",
-            "hidden": "true"
+            "hidden": "false"
           },
           {
             "id": "new-item-1791744201032",
@@ -1124,7 +1094,7 @@
             "price1": "347 T",
             "price2": "",
             "description": "",
-            "hidden": "false"
+            "hidden": "true"
           },
           {
             "id": "new-item-1793013249013",
@@ -1144,7 +1114,7 @@
             "price1": "297 T",
             "price2": "",
             "description": "",
-            "hidden": "false"
+            "hidden": "true"
           },
           {
             "id": "new-item-1793541264770",
@@ -1184,6 +1154,16 @@
             "price1": "297 T",
             "price2": "",
             "description": "جو دوسر، گردو، شکلات تیکه ای تلخ، موز",
+            "hidden": "false"
+          },
+          {
+            "id": "new-item-1797699539748",
+            "nameFA": "جار کیک اورئو",
+            "nameEN": "Oreo ",
+            "img": "/img/icon-menu.svg",
+            "price1": "327 T",
+            "price2": "",
+            "description": "",
             "hidden": "false"
           }
         ]
@@ -1316,5 +1296,5 @@
       }
     ]
   },
-  "sha": "838dfae1a47f2f244b82bf20fc3e44c0dc6df3dc"
+  "sha": "df302707f91871c7b9dcc90b06740d95bfaec470"
 }
