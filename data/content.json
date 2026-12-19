@@ -1008,13 +1008,13 @@
           },
           {
             "id": "new-item-1771236386540",
-            "nameFA": "بروانی ",
+            "nameFA": "سن بروانی ",
             "nameEN": "Brownie",
             "img": "/img/icon-menu.svg",
-            "price1": "297 T",
+            "price1": "317 T",
             "price2": "",
-            "description": "",
-            "hidden": "true"
+            "description": "ترکیب چیز کیک سن سباستین و کیک برونی",
+            "hidden": "false"
           },
           {
             "id": "new-item-1786475289336",
@@ -1083,7 +1083,7 @@
             "img": "/img/icon-menu.svg",
             "price1": "477 T",
             "price2": "",
-            "description": "با روکش شکلات تخت",
+            "description": "با روکش شکلات تخته ای",
             "hidden": "false"
           },
           {
@@ -1133,7 +1133,7 @@
             "img": "/img/icon-menu.svg",
             "price1": "317 T",
             "price2": "",
-            "description": "",
+            "description": "ترکیبی از چیز کیک و لایه بیرونی باقلوا",
             "hidden": "false"
           },
           {
@@ -1143,7 +1143,7 @@
             "img": "/img/icon-menu.svg",
             "price1": "357 T",
             "price2": "",
-            "description": "",
+            "description": "ماگ شکلاتی خوراکی با مغز تیرامیسو",
             "hidden": "false"
           },
           {
@@ -1296,5 +1296,5 @@
       }
     ]
   },
-  "sha": "05a6b2f2b5f4423c5f4539813acc3119989d2ad3"
+  "sha": "dade89e80a50cc4dcdef24cbca04fd6a8ff7bafb"
 }
