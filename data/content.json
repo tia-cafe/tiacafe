@@ -1165,6 +1165,26 @@
             "price2": "",
             "description": "",
             "hidden": "false"
+          },
+          {
+            "id": "new-item-1797862409766",
+            "nameFA": "جارکیک موکا",
+            "nameEN": "Mocka cake",
+            "img": "/img/icon-menu.svg",
+            "price1": "317 T",
+            "price2": "",
+            "description": "",
+            "hidden": "false"
+          },
+          {
+            "id": "new-item-1797862459856",
+            "nameFA": "موس شکلاتی ",
+            "nameEN": "Chocolate mousse ",
+            "img": "/img/icon-menu.svg",
+            "price1": "327 T",
+            "price2": "",
+            "description": "",
+            "hidden": "false"
           }
         ]
       },
@@ -1296,5 +1316,5 @@
       }
     ]
   },
-  "sha": "87730120c6302d0393047e00575c0d681f59586f"
+  "sha": "988dbd536155895f8597671d1608fb1cb3ceb0bc"
 }
