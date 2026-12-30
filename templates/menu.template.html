@@ -947,6 +947,7 @@
 <script>
     (function () {
         const CART_KEY = 'tiaCafeCart';
+        const CART_TTL = 2 * 60 * 60 * 1000;
         const appContainer = document.querySelector('.app-container');
         const cards = Array.from(document.querySelectorAll('.card[data-item-id]'));
         const catalog = new Map(cards.map(card => [card.dataset.itemId, {
@@ -977,12 +978,16 @@
 
         let cart = {};
         try {
-            const stored = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
-            if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
-                Object.entries(stored).forEach(([id, qty]) => {
+            const stored = JSON.parse(localStorage.getItem(CART_KEY) || 'null');
+            const fresh = stored && typeof stored === 'object' && Number(stored.savedAt) > 0
+                && Date.now() - Number(stored.savedAt) < CART_TTL;
+            if (fresh && stored.items && typeof stored.items === 'object' && !Array.isArray(stored.items)) {
+                Object.entries(stored.items).forEach(([id, qty]) => {
                     const count = Math.min(99, Math.floor(Number(qty)));
                     if (catalog.has(id) && count > 0) cart[id] = count;
                 });
+            } else {
+                localStorage.removeItem(CART_KEY);
             }
         } catch (e) {
             cart = {};
@@ -992,7 +997,11 @@
 
         function saveCart() {
             try {
-                localStorage.setItem(CART_KEY, JSON.stringify(cart));
+                if (!Object.keys(cart).length) {
+                    localStorage.removeItem(CART_KEY);
+                    return;
+                }
+                localStorage.setItem(CART_KEY, JSON.stringify({ savedAt: Date.now(), items: cart }));
             } catch (e) { /* storage unavailable */ }
         }
 
@@ -1020,10 +1029,27 @@
             const qty = cart[id] || 0;
             const stepper = actions.querySelector('.qty-stepper');
             if (!qty) {
-                if (stepper || !actions.querySelector('.add-btn')) {
+                if (stepper) {
+                    if (stepper.dataset.collapsing) return;
+                    stepper.dataset.collapsing = '1';
+                    const anim = stepper.animate([
+                        { clipPath: 'inset(0 0 0 0)', opacity: 1 },
+                        { clipPath: 'inset(0 100% 0 0)', opacity: 0.6 }
+                    ], { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                    stepper._collapseAnim = anim;
+                    anim.onfinish = () => {
+                        if (!cart[id] && stepper.isConnected) {
+                            actions.innerHTML = `<button type="button" class="add-btn" data-cart-action="inc" data-cart-id="${escHtml(id)}" aria-label="افزودن ${escHtml(card.dataset.nameFa)}">${ICON_PLUS}</button>`;
+                        }
+                    };
+                } else if (!actions.querySelector('.add-btn')) {
                     actions.innerHTML = `<button type="button" class="add-btn" data-cart-action="inc" data-cart-id="${escHtml(id)}" aria-label="افزودن ${escHtml(card.dataset.nameFa)}">${ICON_PLUS}</button>`;
                 }
             } else if (stepper) {
+                if (stepper._collapseAnim) {
+                    stepper._collapseAnim.cancel();
+                    stepper._collapseAnim = null;
+                }
                 const count = stepper.querySelector('.qty-count');
                 if (count.textContent !== String(qty)) {
                     count.textContent = qty;
@@ -1175,7 +1201,6 @@
             cartFabBadge.hidden = !hasItems;
             cartFab.setAttribute('aria-label', `سبد خرید (${toFaDigits(count)})`);
             if (!hasItems) closeCart();
-            saveCart();
         }
 
         function pulseCartFab() {
@@ -1190,6 +1215,7 @@
             if (next === 0) delete cart[id];
             else cart[id] = next;
             render();
+            saveCart();
             if (delta > 0) pulseCartFab();
             if (delta > 0 && sheetOpen) {
                 const row = Array.from(cartList.querySelectorAll('.cart-row')).find(el => el.dataset.cartRow === id);
