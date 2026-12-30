@@ -101,6 +101,7 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            overflow: clip;
             user-select: none;
         }
 
@@ -166,6 +167,7 @@
             border-bottom: 1.5px solid transparent;
             font-weight: 600;
             white-space: nowrap;
+            transition: color 0.25s ease, border-bottom-color 0.25s ease;
         }
 
         .tab-item svg {
@@ -241,7 +243,7 @@
         .card {
             background: var(--card-bg);
             border-radius: 16px;
-            padding: 16px 20px 16px 0;
+            padding: 16px 20px;
             margin-bottom: 16px;
             display: flex;
             flex-direction: column;
@@ -268,9 +270,23 @@
             border-radius: 8px;
         }
 
+        /* Icon (SVG) — reference size, matches /img/icon-menu.svg intrinsic 46x36 */
         .card-img img {
             width: 46px;
             height: 36px;
+            object-fit: contain;
+        }
+
+        /* Uploaded photo — fills the box at the same 46:36 aspect ratio as the
+           reference logo, cropping overflow instead of stretching. */
+        .card-img img.card-photo {
+            width: 78px;
+            height: auto;
+            aspect-ratio: 46 / 36;
+            object-fit: cover;
+            object-position: center;
+            border-radius: 6px;
+            background: #fff;
         }
 
         .card-info {
@@ -323,12 +339,327 @@
             direction: ltr;
         }
 
+        .card-footer {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
         .item-desc {
+            flex: 1;
+            min-width: 0;
             font-size: 0.6rem;
             color: var(--text-dark);
             line-height: 1.4;
-            margin-top: 16px;
             font-weight: 500;
+        }
+
+        .card-actions {
+            flex-shrink: 0;
+        }
+
+        /* Cart */
+        .add-btn {
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            border: 0;
+            border-radius: 6px;
+            background: #D9D9D9;
+            color: #1e1e1e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .add-btn svg {
+            width: 10px;
+            height: 10px;
+        }
+
+        .qty-stepper {
+            display: flex;
+            direction: ltr;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .qty-btn {
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border: 0;
+            border-radius: 6px;
+            background: var(--primary-blue);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .qty-btn svg {
+            width: 11px;
+            height: 11px;
+        }
+
+        .qty-count {
+            min-width: 10px;
+            text-align: center;
+            font-family: 'Geist';
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #101010;
+        }
+
+        .qty-stepper.compact {
+            width: 53px;
+            height: 20px;
+            padding: 0 2px;
+            justify-content: space-between;
+            gap: 0;
+            border-radius: 6px;
+            background: var(--primary-blue);
+        }
+
+        .qty-stepper.compact .qty-btn {
+            width: 16px;
+            height: 16px;
+            background: transparent;
+        }
+
+        .qty-stepper.compact .qty-btn svg {
+            width: 9px;
+            height: 9px;
+        }
+
+        .qty-stepper.compact .qty-count {
+            color: #ffffff;
+            font-size: 0.7rem;
+        }
+
+        .cart-fab {
+            position: absolute;
+            right: 20px;
+            bottom: 24px;
+            z-index: 20;
+            width: 56px;
+            height: 56px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            color: #ffffff;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(16, 16, 16, 0.18);
+        }
+
+        .cart-fab.visible {
+            display: flex;
+        }
+
+        .cart-fab svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .cart-backdrop {
+            position: absolute;
+            inset: 0;
+            z-index: 30;
+            background: transparent;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .cart-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .cart-sheet {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 40;
+            height: 440px;
+            max-height: 88%;
+            background: #ffffff;
+            border: 1px solid #E4E8EB;
+            border-bottom: 0;
+            border-radius: 18px 18px 0 0;
+            display: flex;
+            flex-direction: column;
+            visibility: hidden;
+            transform: translateY(100%);
+            transition: transform 0.25s ease, visibility 0s linear 0.25s;
+            pointer-events: none;
+        }
+
+        .cart-sheet.open {
+            visibility: visible;
+            transform: translateY(0);
+            transition: transform 0.25s ease, visibility 0s;
+            pointer-events: auto;
+        }
+
+        .cart-sheet.dragging {
+            transition: none;
+        }
+
+        .cart-sheet:focus {
+            outline: none;
+        }
+
+        .cart-sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid #E4E8EB;
+            flex-shrink: 0;
+            touch-action: none;
+            cursor: grab;
+        }
+
+        .cart-sheet.dragging .cart-sheet-header {
+            cursor: grabbing;
+        }
+
+        .cart-sheet-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #202020;
+        }
+
+        .cart-close {
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #1e1e1e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .cart-close svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .cart-list {
+            flex: 1;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: none;
+        }
+
+        .cart-list::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cart-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid #E4E8EB;
+        }
+
+        .cart-thumb {
+            width: 50px;
+            height: 50px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            background: #BFBFBF29;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .cart-thumb img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+
+        .cart-thumb img.photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cart-meta {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .cart-item-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #101010;
+        }
+
+        .cart-item-price {
+            font-family: 'Geist';
+            font-weight: 400;
+            direction: ltr;
+            unicode-bidi: embed;
+        }
+
+        .cart-item-sub {
+            font-size: 0.7rem;
+            color: var(--primary-blue);
+        }
+
+        .cart-empty {
+            padding: 40px 20px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-gray);
+        }
+
+        .cart-sheet-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-top: 1px solid #E4E8EB;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #202020;
+        }
+
+        .cart-total {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            direction: ltr;
+            font-family: 'Geist';
+            color: #101010;
+        }
+
+        .cart-total-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary-blue);
         }
     </style>
 </head>
@@ -423,10 +754,10 @@
           <span>قهوه ها</span>
         </div>
         
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="espresso" data-name-fa="اسپرسو " data-name-en="Espresso" data-price="237" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Espresso">
+              <img class="" src="/img/icon-menu.svg" alt="Espresso" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">اسپرسو </div>
@@ -442,13 +773,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">۴۰ گرم عصاره قهوه ۷۰/۳۰ عربیکا</div>
+          <div class="card-footer">
+            <div class="item-desc">۴۰ گرم عصاره قهوه ۷۰/۳۰ عربیکا</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="americano" data-name-fa="آمریکانو" data-name-en="Americano" data-price="247" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Americano">
+              <img class="" src="/img/icon-menu.svg" alt="Americano" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">آمریکانو</div>
@@ -464,13 +798,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، آبجوش</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، آبجوش</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="latte" data-name-fa="لاته" data-name-en="Latte" data-price="327" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Latte">
+              <img class="" src="/img/icon-menu.svg" alt="Latte" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">لاته</div>
@@ -486,13 +823,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، شیر</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، شیر</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="cappuccino" data-name-fa="کاپوچینو" data-name-en="Cappuccino" data-price="307" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Cappuccino">
+              <img class="" src="/img/icon-menu.svg" alt="Cappuccino" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">کاپوچینو</div>
@@ -508,13 +848,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، شیر</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، شیر</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="caramel-macchiato" data-name-fa="کارامل ماکیاتو" data-name-en="Caramel Macchiato" data-price="347" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Caramel Macchiato">
+              <img class="" src="/img/icon-menu.svg" alt="Caramel Macchiato" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">کارامل ماکیاتو</div>
@@ -530,13 +873,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، شیر، سیروپ کارامل</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، شیر، سیروپ کارامل</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="mocha" data-name-fa="موکا" data-name-en="Mocha" data-price="347" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Mocha">
+              <img class="" src="/img/icon-menu.svg" alt="Mocha" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">موکا</div>
@@ -552,13 +898,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، شیر، سس شکلات</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، شیر، سس شکلات</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="coconut-mocha" data-name-fa="موکا نارگیل" data-name-en="Coconut Mocha" data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Coconut Mocha">
+              <img class="" src="/img/icon-menu.svg" alt="Coconut Mocha" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">موکا نارگیل</div>
@@ -574,13 +923,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، شیر، سس شکلات، سیروپ نارگیل</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، شیر، سس شکلات، سیروپ نارگیل</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="spanish-latte" data-name-fa="اسپنیش لاته" data-name-en="Spanish Latte" data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Spanish Latte">
+              <img class="" src="/img/icon-menu.svg" alt="Spanish Latte" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">اسپنیش لاته</div>
@@ -596,13 +948,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، شیر، شیرعسلی</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، شیر، شیرعسلی</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="irish-coffee" data-name-fa="ایریش کافی" data-name-en="Irish Coffee" data-price="347" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Irish Coffee">
+              <img class="" src="/img/icon-menu.svg" alt="Irish Coffee" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">ایریش کافی</div>
@@ -618,13 +973,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، شیر، سیروپ ایریش</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، شیر، سیروپ ایریش</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="new-item-1767115708668" data-name-fa="لاته نوتلا" data-name-en="Nutella latte" data-price="367" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Nutella latte">
+              <img class="" src="/img/icon-menu.svg" alt="Nutella latte" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">لاته نوتلا</div>
@@ -640,13 +998,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، شیر، سس شکلات، کرم نوتلا</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، شیر، سس شکلات، کرم نوتلا</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="item-1778625646001" data-name-fa="سینامون لاته" data-name-en="Sinamon latte" data-price="347" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Sinamon latte">
+              <img class="" src="/img/icon-menu.svg" alt="Sinamon latte" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">سینامون لاته</div>
@@ -662,13 +1023,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، شیر، دارچین</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، شیر، دارچین</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="item-1778628371940" data-name-fa="هانی لاته" data-name-en="Honey late " data-price="347" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Honey late ">
+              <img class="" src="/img/icon-menu.svg" alt="Honey late " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">هانی لاته</div>
@@ -684,13 +1048,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، شیر، پودر دارچین، عسل</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، شیر، پودر دارچین، عسل</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="new-item-1787388924593" data-name-fa="اسپرولینا لاته" data-name-en="Esperolina latte" data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Esperolina latte">
+              <img class="" src="/img/icon-menu.svg" alt="Esperolina latte" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">اسپرولینا لاته</div>
@@ -706,13 +1073,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">پودر اسپرولینا، شیرگرم شده با فوم</div>
+          <div class="card-footer">
+            <div class="item-desc">پودر اسپرولینا، شیرگرم شده با فوم</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="new-item-1787388974385" data-name-fa="تارو لاته " data-name-en="Taro latte" data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Taro latte">
+              <img class="" src="/img/icon-menu.svg" alt="Taro latte" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">تارو لاته </div>
@@ -728,13 +1098,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">پودر دمی تارو، شیرگرم شده با فوم</div>
+          <div class="card-footer">
+            <div class="item-desc">پودر دمی تارو، شیرگرم شده با فوم</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar">
+        <div class="card espressobar" data-item-id="new-item-1793289547966" data-name-fa="اوبه لاته" data-name-en="Obe latte " data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Obe latte ">
+              <img class="" src="/img/icon-menu.svg" alt="Obe latte " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">اوبه لاته</div>
@@ -750,13 +1123,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">پودر اوبه دم‌اوری شده، شیر گرم شده با فوم</div>
+          <div class="card-footer">
+            <div class="item-desc">پودر اوبه دم‌اوری شده، شیر گرم شده با فوم</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card espressobar card-last">
+        <div class="card espressobar card-last" data-item-id="new-item-1797440233328" data-name-fa="ماچا لاته" data-name-en="Macha latte" data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Macha latte">
+              <img class="" src="/img/icon-menu.svg" alt="Macha latte" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">ماچا لاته</div>
@@ -772,7 +1148,10 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">پودر ماچا دم اوری شده، شیر گرم شده با فوم</div>
+          <div class="card-footer">
+            <div class="item-desc">پودر ماچا دم اوری شده، شیر گرم شده با فوم</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
       </div>
@@ -783,10 +1162,10 @@
           <span>قهوه های دمی</span>
         </div>
         
-        <div class="card brewedcoffee">
+        <div class="card brewedcoffee" data-item-id="chemex" data-name-fa="کمکس" data-name-en="Chemex" data-price="367" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Chemex">
+              <img class="" src="/img/icon-menu.svg" alt="Chemex" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">کمکس</div>
@@ -802,13 +1181,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card brewedcoffee">
+        <div class="card brewedcoffee" data-item-id="v60" data-name-fa="وی۶۰" data-name-en="V60" data-price="367" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="V60">
+              <img class="" src="/img/icon-menu.svg" alt="V60" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">وی۶۰</div>
@@ -824,13 +1206,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card brewedcoffee">
+        <div class="card brewedcoffee" data-item-id="batch-brew" data-name-fa="فیلتر کافی" data-name-en="Brew machin" data-price="317" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Brew machin">
+              <img class="" src="/img/icon-menu.svg" alt="Brew machin" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">فیلتر کافی</div>
@@ -846,13 +1231,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card brewedcoffee">
+        <div class="card brewedcoffee" data-item-id="new-item-1786783019296" data-name-fa="آیس وی۶۰" data-name-en="Ice v60" data-price="377" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Ice v60">
+              <img class="" src="/img/icon-menu.svg" alt="Ice v60" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">آیس وی۶۰</div>
@@ -868,13 +1256,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card brewedcoffee card-last">
+        <div class="card brewedcoffee card-last" data-item-id="new-item-1790382611859" data-name-fa="کلد برو" data-name-en="Coold brow" data-price="297" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Coold brow">
+              <img class="" src="/img/icon-menu.svg" alt="Coold brow" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">کلد برو</div>
@@ -890,7 +1281,10 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">قهوه سرد دم</div>
+          <div class="card-footer">
+            <div class="item-desc">قهوه سرد دم</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
       </div>
@@ -901,10 +1295,10 @@
           <span>آیس کافی</span>
         </div>
         
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="iced-americano" data-name-fa="آیس آمریکانو" data-name-en="Iced Americano" data-price="247" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Iced Americano">
+              <img class="" src="/img/icon-menu.svg" alt="Iced Americano" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">آیس آمریکانو</div>
@@ -920,13 +1314,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، آب و یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، آب و یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="iced-latte" data-name-fa="آیس لاته" data-name-en="Iced Latte" data-price="327" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Iced Latte">
+              <img class="" src="/img/icon-menu.svg" alt="Iced Latte" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">آیس لاته</div>
@@ -942,13 +1339,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، شیر، یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، شیر، یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="iced-mocha" data-name-fa="آیس موکا" data-name-en="Iced Mocha" data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Iced Mocha">
+              <img class="" src="/img/icon-menu.svg" alt="Iced Mocha" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">آیس موکا</div>
@@ -964,13 +1364,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، شیر، سس شکلات، یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، شیر، سس شکلات، یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="iced-caramel-macchiato" data-name-fa="آیس کارامل" data-name-en="Iced Caramel " data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Iced Caramel ">
+              <img class="" src="/img/icon-menu.svg" alt="Iced Caramel " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">آیس کارامل</div>
@@ -986,13 +1389,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، شیر، سیروپ کارامل، یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، شیر، سیروپ کارامل، یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="affogato" data-name-fa="آفوگاتو" data-name-en="Affogato" data-price="327" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Affogato">
+              <img class="" src="/img/icon-menu.svg" alt="Affogato" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">آفوگاتو</div>
@@ -1008,13 +1414,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">بستنی وانیل، اسپرسو</div>
+          <div class="card-footer">
+            <div class="item-desc">بستنی وانیل، اسپرسو</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="iced-matcha-latte" data-name-fa="ماچا لاته" data-name-en="Iced Matcha Latte" data-price="367" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Iced Matcha Latte">
+              <img class="" src="/img/icon-menu.svg" alt="Iced Matcha Latte" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">ماچا لاته</div>
@@ -1030,13 +1439,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">شیر، ماچا، یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">شیر، ماچا، یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="item-1778626009394" data-name-fa="اسپرولینا" data-name-en="Ice esperolina" data-price="367" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Ice esperolina">
+              <img class="" src="/img/icon-menu.svg" alt="Ice esperolina" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">اسپرولینا</div>
@@ -1052,13 +1464,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">شیر، اسپرولینا، یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">شیر، اسپرولینا، یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="item-1778626089985" data-name-fa="تونیک اسپرسو" data-name-en=" esperso tonic" data-price="327" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt=" esperso tonic">
+              <img class="" src="/img/icon-menu.svg" alt=" esperso tonic" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">تونیک اسپرسو</div>
@@ -1074,13 +1489,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو، سودا ، لیمو، یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو، سودا ، لیمو، یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="item-1779439721493" data-name-fa="آیس چاکلت " data-name-en=" Ice chocolate " data-price="297" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt=" Ice chocolate ">
+              <img class="" src="/img/icon-menu.svg" alt=" Ice chocolate " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">آیس چاکلت </div>
@@ -1096,13 +1514,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">شکلات غلیظ شده با شیر و یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">شکلات غلیظ شده با شیر و یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="item-1779439844977" data-name-fa="آفوچاکلت" data-name-en="Affo,chocolate" data-price="327" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Affo,chocolate">
+              <img class="" src="/img/icon-menu.svg" alt="Affo,chocolate" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">آفوچاکلت</div>
@@ -1118,13 +1539,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">بستنی شکلاتی، اسپرسو</div>
+          <div class="card-footer">
+            <div class="item-desc">بستنی شکلاتی، اسپرسو</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="item-1780160417890" data-name-fa="استرابری موکا" data-name-en="Mocha strawberry " data-price="377" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Mocha strawberry ">
+              <img class="" src="/img/icon-menu.svg" alt="Mocha strawberry " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">استرابری موکا</div>
@@ -1140,13 +1564,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">هایمیکس‌ توت فرنگی، شیر، شکلات غلیظ شده، اسپرسو، یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">هایمیکس‌ توت فرنگی، شیر، شکلات غلیظ شده، اسپرسو، یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="item-1780160684744" data-name-fa="مانگو لاته" data-name-en="Latte mango" data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Latte mango">
+              <img class="" src="/img/icon-menu.svg" alt="Latte mango" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">مانگو لاته</div>
@@ -1162,13 +1589,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">هایمیکس انبه، شیر ، اسپرسو، یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">هایمیکس انبه، شیر ، اسپرسو، یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="item-1780998922530" data-name-fa="استرابری لته" data-name-en="Strawberry latte " data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Strawberry latte ">
+              <img class="" src="/img/icon-menu.svg" alt="Strawberry latte " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">استرابری لته</div>
@@ -1184,13 +1614,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">هایمیکس توت‌فرنگی، شیر، اسپرسو، یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">هایمیکس توت‌فرنگی، شیر، اسپرسو، یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="item-1781005221366" data-name-fa="فراپه ماچا کارامل" data-name-en=" Macha caramel frappe" data-price="387" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt=" Macha caramel frappe">
+              <img class="" src="/img/icon-menu.svg" alt=" Macha caramel frappe" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">فراپه ماچا کارامل</div>
@@ -1206,13 +1639,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">بستنی وانیل، ماچا دمی، شیر، کارامل، یخ…</div>
+          <div class="card-footer">
+            <div class="item-desc">بستنی وانیل، ماچا دمی، شیر، کارامل، یخ…</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="item-1781005300741" data-name-fa="فراپه ماچا کوکونات" data-name-en="Macha coco frappe" data-price="387" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Macha coco frappe">
+              <img class="" src="/img/icon-menu.svg" alt="Macha coco frappe" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">فراپه ماچا کوکونات</div>
@@ -1228,13 +1664,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">بستنی وانیل، ماچا دمی، شیر، نارگیل، یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">بستنی وانیل، ماچا دمی، شیر، نارگیل، یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="item-1782991067766" data-name-fa="آیس تارو لاته" data-name-en="Ice taro latte" data-price="367" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Ice taro latte">
+              <img class="" src="/img/icon-menu.svg" alt="Ice taro latte" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">آیس تارو لاته</div>
@@ -1250,13 +1689,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">شیر، فلاور پودر تارو، یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">شیر، فلاور پودر تارو، یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="new-item-1786476081701" data-name-fa="فراپه تارو " data-name-en="Frappe taro" data-price="387" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Frappe taro">
+              <img class="" src="/img/icon-menu.svg" alt="Frappe taro" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">فراپه تارو </div>
@@ -1272,13 +1714,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">شیر، فلاور پودر تارو، بستنی، یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">شیر، فلاور پودر تارو، بستنی، یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="new-item-1786979065332" data-name-fa="آیس آفولته" data-name-en="Ice affolatte" data-price="387" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Ice affolatte">
+              <img class="" src="/img/icon-menu.svg" alt="Ice affolatte" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">آیس آفولته</div>
@@ -1294,13 +1739,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">اسپرسو،شیر،۲ اسکپ بستنی وانیل</div>
+          <div class="card-footer">
+            <div class="item-desc">اسپرسو،شیر،۲ اسکپ بستنی وانیل</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee">
+        <div class="card icedcoffee" data-item-id="new-item-1793288954751" data-name-fa="اوبه گاتو" data-name-en="Obe gato" data-price="337" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Obe gato">
+              <img class="" src="/img/icon-menu.svg" alt="Obe gato" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">اوبه گاتو</div>
@@ -1316,13 +1764,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">پودر اوبه دم‌اوری شده، بستنی، جو پرک</div>
+          <div class="card-footer">
+            <div class="item-desc">پودر اوبه دم‌اوری شده، بستنی، جو پرک</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card icedcoffee card-last">
+        <div class="card icedcoffee card-last" data-item-id="new-item-1793289329532" data-name-fa="ایس اوبه لاته" data-name-en="Ice obe latte " data-price="367" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Ice obe latte ">
+              <img class="" src="/img/icon-menu.svg" alt="Ice obe latte " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">ایس اوبه لاته</div>
@@ -1338,7 +1789,10 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">پودر اوبه دم اوری شده، شیر، یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">پودر اوبه دم اوری شده، شیر، یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
       </div>
@@ -1349,10 +1803,10 @@
           <span>چای و دمنوش</span>
         </div>
         
-        <div class="card teainfusion">
+        <div class="card teainfusion" data-item-id="black-tea" data-name-fa="چای سیاه" data-name-en="Black Tea" data-price="137" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Black Tea">
+              <img class="" src="/img/icon-menu.svg" alt="Black Tea" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">چای سیاه</div>
@@ -1368,13 +1822,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">چای دمی ایرانی، نبات، قند, کوکی</div>
+          <div class="card-footer">
+            <div class="item-desc">چای دمی ایرانی، نبات، قند, کوکی</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card teainfusion">
+        <div class="card teainfusion" data-item-id="saffron-tea" data-name-fa="چای تی آ" data-name-en="Tia tea" data-price="237" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Tia tea">
+              <img class="" src="/img/icon-menu.svg" alt="Tia tea" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">چای تی آ</div>
@@ -1390,13 +1847,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">چای سیاه دمی، گل‌ محمدی، دارچین، به لیمو، نبات‌، زعفران، کوکی</div>
+          <div class="card-footer">
+            <div class="item-desc">چای سیاه دمی، گل‌ محمدی، دارچین، به لیمو، نبات‌، زعفران، کوکی</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card teainfusion">
+        <div class="card teainfusion" data-item-id="green-tea" data-name-fa="چای سبز" data-name-en="Green Tea" data-price="227" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Green Tea">
+              <img class="" src="/img/icon-menu.svg" alt="Green Tea" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">چای سبز</div>
@@ -1412,13 +1872,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card teainfusion">
+        <div class="card teainfusion" data-item-id="fruit-tea" data-name-fa="چای میوه‌ای" data-name-en="Fruit Tea" data-price="287" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Fruit Tea">
+              <img class="" src="/img/icon-menu.svg" alt="Fruit Tea" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">چای میوه‌ای</div>
@@ -1434,13 +1897,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">توت فرنگی، سیب، عناب…</div>
+          <div class="card-footer">
+            <div class="item-desc">توت فرنگی، سیب، عناب…</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card teainfusion">
+        <div class="card teainfusion" data-item-id="relaxing-herbal-tea" data-name-fa="دمنوش ریلکس" data-name-en="Relaxing Herbal Tea" data-price="277" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Relaxing Herbal Tea">
+              <img class="" src="/img/icon-menu.svg" alt="Relaxing Herbal Tea" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">دمنوش ریلکس</div>
@@ -1456,13 +1922,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">گل‌ گاو زبان، چای ترش، سنبل، به لیمو</div>
+          <div class="card-footer">
+            <div class="item-desc">گل‌ گاو زبان، چای ترش، سنبل، به لیمو</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card teainfusion">
+        <div class="card teainfusion" data-item-id="cold-relief-tea" data-name-fa="دمنوش سرماخوردگی" data-name-en="Cold Relief Tea" data-price="277" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Cold Relief Tea">
+              <img class="" src="/img/icon-menu.svg" alt="Cold Relief Tea" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">دمنوش سرماخوردگی</div>
@@ -1478,13 +1947,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">زنجبیل، چای کوهی، آویشن</div>
+          <div class="card-footer">
+            <div class="item-desc">زنجبیل، چای کوهی، آویشن</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card teainfusion">
+        <div class="card teainfusion" data-item-id="new-item-1766697407632" data-name-fa="چای زعفران " data-name-en="Saffron tea" data-price="237" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Saffron tea">
+              <img class="" src="/img/icon-menu.svg" alt="Saffron tea" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">چای زعفران </div>
@@ -1500,13 +1972,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">چای سیاه دمی، پودر زعفران اعلاء (پک)، نبات، قند</div>
+          <div class="card-footer">
+            <div class="item-desc">چای سیاه دمی، پودر زعفران اعلاء (پک)، نبات، قند</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card teainfusion">
+        <div class="card teainfusion" data-item-id="item-1778626502932" data-name-fa="چای ماچا" data-name-en="Macha tea" data-price="307" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Macha tea">
+              <img class="" src="/img/icon-menu.svg" alt="Macha tea" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">چای ماچا</div>
@@ -1522,13 +1997,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">چای دمی ماچا</div>
+          <div class="card-footer">
+            <div class="item-desc">چای دمی ماچا</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card teainfusion">
+        <div class="card teainfusion" data-item-id="new-item-1797442484089" data-name-fa="پیچ بلک تی" data-name-en="Peach black tea" data-price="277" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Peach black tea">
+              <img class="" src="/img/icon-menu.svg" alt="Peach black tea" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">پیچ بلک تی</div>
@@ -1544,13 +2022,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">ترکیبی از چای سیاه، هلو خشک، زردالو، پودراستویا <br/>خواص: در کاهش چربی قند خون و ضد عفونی کردن دستگاه گوارش موثر است</div>
+          <div class="card-footer">
+            <div class="item-desc">ترکیبی از چای سیاه، هلو خشک، زردالو، پودراستویا <br/>خواص: در کاهش چربی قند خون و ضد عفونی کردن دستگاه گوارش موثر است</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card teainfusion">
+        <div class="card teainfusion" data-item-id="new-item-1797442707208" data-name-fa="گلدن وانیلا" data-name-en="Golden vanilla" data-price="277" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Golden vanilla">
+              <img class="" src="/img/icon-menu.svg" alt="Golden vanilla" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">گلدن وانیلا</div>
@@ -1566,13 +2047,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">ترکیبی از سیب‌زرد، میخک، وانیل، دارچین، و شیرین بیان.<br/>خواص: آنتی اکسیدانی ، تقویت سیستم ایمنی، وسلامت قلب کمک میکند</div>
+          <div class="card-footer">
+            <div class="item-desc">ترکیبی از سیب‌زرد، میخک، وانیل، دارچین، و شیرین بیان.<br/>خواص: آنتی اکسیدانی ، تقویت سیستم ایمنی، وسلامت قلب کمک میکند</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card teainfusion card-last">
+        <div class="card teainfusion card-last" data-item-id="new-item-1797442865720" data-name-fa="استرابری کیس" data-name-en="Strawberry kiss" data-price="277" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Strawberry kiss">
+              <img class="" src="/img/icon-menu.svg" alt="Strawberry kiss" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">استرابری کیس</div>
@@ -1588,7 +2072,10 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">ترکیبی از انبه، آناناس، توت فرنگی، سیب، آلوئه‌ورا، پاپایا، شیرین بیان.<br/>خواص: سرشار از آنتی اکسیدان، تراوت بخش، کاهش خستگی و افزایش شادابی</div>
+          <div class="card-footer">
+            <div class="item-desc">ترکیبی از انبه، آناناس، توت فرنگی، سیب، آلوئه‌ورا، پاپایا، شیرین بیان.<br/>خواص: سرشار از آنتی اکسیدان، تراوت بخش، کاهش خستگی و افزایش شادابی</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
       </div>
@@ -1599,10 +2086,10 @@
           <span>نوشیدنی های گرم</span>
         </div>
         
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="hot-chocolate" data-name-fa="هات چاکلت" data-name-en="Hot Chocolate" data-price="327" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Hot Chocolate">
+              <img class="" src="/img/icon-menu.svg" alt="Hot Chocolate" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">هات چاکلت</div>
@@ -1618,13 +2105,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">شکلات غلیظ شده با شیر و خامه</div>
+          <div class="card-footer">
+            <div class="item-desc">شکلات غلیظ شده با شیر و خامه</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="white-chocolate" data-name-fa="وایت چاکلت" data-name-en="White Chocolate" data-price="327" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="White Chocolate">
+              <img class="" src="/img/icon-menu.svg" alt="White Chocolate" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">وایت چاکلت</div>
@@ -1640,13 +2130,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">شکلات سفید غلیظ شده با شیر</div>
+          <div class="card-footer">
+            <div class="item-desc">شکلات سفید غلیظ شده با شیر</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="pink-chocolate" data-name-fa="پینک چاکلت" data-name-en="Pink Chocolate" data-price="327" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Pink Chocolate">
+              <img class="" src="/img/icon-menu.svg" alt="Pink Chocolate" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">پینک چاکلت</div>
@@ -1662,13 +2155,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">شکلات صورتی غلیظ شده با شیر</div>
+          <div class="card-footer">
+            <div class="item-desc">شکلات صورتی غلیظ شده با شیر</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="blue-chocolate" data-name-fa="بلو چاکلت" data-name-en="Blue Chocolate" data-price="327" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Blue Chocolate">
+              <img class="" src="/img/icon-menu.svg" alt="Blue Chocolate" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">بلو چاکلت</div>
@@ -1684,13 +2180,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">شکلات آبی غلیظ شده با شیر</div>
+          <div class="card-footer">
+            <div class="item-desc">شکلات آبی غلیظ شده با شیر</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="masala-chai" data-name-fa="چای ماسالا" data-name-en="Masala Chai" data-price="299" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Masala Chai">
+              <img class="" src="/img/icon-menu.svg" alt="Masala Chai" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">چای ماسالا</div>
@@ -1706,13 +2205,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">پودر چای ماسالا، شیر داغ</div>
+          <div class="card-footer">
+            <div class="item-desc">پودر چای ماسالا، شیر داغ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="karak-tea" data-name-fa="چای کرک" data-name-en="Karak Tea" data-price="299" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Karak Tea">
+              <img class="" src="/img/icon-menu.svg" alt="Karak Tea" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">چای کرک</div>
@@ -1728,13 +2230,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">پودر چای کرک ، شیر داغ</div>
+          <div class="card-footer">
+            <div class="item-desc">پودر چای کرک ، شیر داغ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="hot-biscuit" data-name-fa="هات لوتوس" data-name-en="Hot lotus " data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Hot lotus ">
+              <img class="" src="/img/icon-menu.svg" alt="Hot lotus " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">هات لوتوس</div>
@@ -1750,13 +2255,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">کرم بیسکوئیت لوتوس، شیر داغ</div>
+          <div class="card-footer">
+            <div class="item-desc">کرم بیسکوئیت لوتوس، شیر داغ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="hot-pistachio" data-name-fa="هات پسته" data-name-en="Hot Pistachio" data-price="367" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Hot Pistachio">
+              <img class="" src="/img/icon-menu.svg" alt="Hot Pistachio" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">هات پسته</div>
@@ -1772,13 +2280,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">کرم پسته، پودر پسته، شیر داغ </div>
+          <div class="card-footer">
+            <div class="item-desc">کرم پسته، پودر پسته، شیر داغ </div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="new-item-1771235231270" data-name-fa="چاکلت فندوقی" data-name-en="chokolate hazelnut" data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="chokolate hazelnut">
+              <img class="" src="/img/icon-menu.svg" alt="chokolate hazelnut" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">چاکلت فندوقی</div>
@@ -1794,13 +2305,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">پودر کاکائو، طعم دهنده فندوق، طعم دهنده وانیل، پودر فندوق ، شیر</div>
+          <div class="card-footer">
+            <div class="item-desc">پودر کاکائو، طعم دهنده فندوق، طعم دهنده وانیل، پودر فندوق ، شیر</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="new-item-1771235350630" data-name-fa="دارک چاکلت" data-name-en="Dark chocolate " data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Dark chocolate ">
+              <img class="" src="/img/icon-menu.svg" alt="Dark chocolate " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">دارک چاکلت</div>
@@ -1816,13 +2330,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">پودر شکلات تلخ، شیر</div>
+          <div class="card-footer">
+            <div class="item-desc">پودر شکلات تلخ، شیر</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="new-item-1791053165793" data-name-fa="وایت پینات" data-name-en="Withe peanut " data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Withe peanut ">
+              <img class="" src="/img/icon-menu.svg" alt="Withe peanut " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">وایت پینات</div>
@@ -1838,13 +2355,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">پودر شکلات سفید، کره بادام زمینی، تیکه های بادام زمینی، شیر</div>
+          <div class="card-footer">
+            <div class="item-desc">پودر شکلات سفید، کره بادام زمینی، تیکه های بادام زمینی، شیر</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="new-item-1792923821962" data-name-fa="هات اسنیکرز " data-name-en="Hot snichers" data-price="367" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Hot snichers">
+              <img class="" src="/img/icon-menu.svg" alt="Hot snichers" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">هات اسنیکرز </div>
@@ -1860,13 +2380,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">پودر کاکائو، کارامل، تیکه های بادام‌زمینی، کرم بادام زمینی، شیر</div>
+          <div class="card-footer">
+            <div class="item-desc">پودر کاکائو، کارامل، تیکه های بادام‌زمینی، کرم بادام زمینی، شیر</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="new-item-1792923962727" data-name-fa="شوکو کرم‌پاف" data-name-en="Choco cream puff" data-price="387" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Choco cream puff">
+              <img class="" src="/img/icon-menu.svg" alt="Choco cream puff" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">شوکو کرم‌پاف</div>
@@ -1882,13 +2405,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">هات چاکلت + مینی نون‌ خامه ای</div>
+          <div class="card-footer">
+            <div class="item-desc">هات چاکلت + مینی نون‌ خامه ای</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="new-item-1797432099373" data-name-fa="منگو چاکلت" data-name-en="Mango chocolate " data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Mango chocolate ">
+              <img class="" src="/img/icon-menu.svg" alt="Mango chocolate " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">منگو چاکلت</div>
@@ -1904,13 +2430,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">پودر شکلات سفید، طعم دهنده انبه، تیکه های میوه انبه، شیر</div>
+          <div class="card-footer">
+            <div class="item-desc">پودر شکلات سفید، طعم دهنده انبه، تیکه های میوه انبه، شیر</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks">
+        <div class="card hotdrinks" data-item-id="new-item-1797439708547" data-name-fa="کوکونات چاکلت" data-name-en="Coconut chocolate " data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Coconut chocolate ">
+              <img class="" src="/img/icon-menu.svg" alt="Coconut chocolate " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">کوکونات چاکلت</div>
@@ -1926,13 +2455,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">پودر شکلات، طعم دهنده نارگیل، تیکه های میوه نارگیل، شیر</div>
+          <div class="card-footer">
+            <div class="item-desc">پودر شکلات، طعم دهنده نارگیل، تیکه های میوه نارگیل، شیر</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card hotdrinks card-last">
+        <div class="card hotdrinks card-last" data-item-id="new-item-1797441514402" data-name-fa="مارش چاکلت" data-name-en="Marsh chocolate " data-price="367" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Marsh chocolate ">
+              <img class="" src="/img/icon-menu.svg" alt="Marsh chocolate " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">مارش چاکلت</div>
@@ -1948,7 +2480,10 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">مارش مالو، پودر شکلات غلیظ شده با شیر گرم</div>
+          <div class="card-footer">
+            <div class="item-desc">مارش مالو، پودر شکلات غلیظ شده با شیر گرم</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
       </div>
@@ -1959,10 +2494,10 @@
           <span>ماکتل و اسموتی</span>
         </div>
         
-        <div class="card mocktailsmoothie">
+        <div class="card mocktailsmoothie" data-item-id="mojito" data-name-fa="موهیتو" data-name-en="Mojito" data-price="297" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Mojito">
+              <img class="" src="/img/icon-menu.svg" alt="Mojito" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">موهیتو</div>
@@ -1978,13 +2513,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">لیمو، نعنا، سیروپ موهیتو ، سودا</div>
+          <div class="card-footer">
+            <div class="item-desc">لیمو، نعنا، سیروپ موهیتو ، سودا</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card mocktailsmoothie">
+        <div class="card mocktailsmoothie" data-item-id="blue-mojito" data-name-fa="بلو موهیتو" data-name-en="Blue Mojito" data-price="317" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Blue Mojito">
+              <img class="" src="/img/icon-menu.svg" alt="Blue Mojito" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">بلو موهیتو</div>
@@ -2000,13 +2538,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">لیمو، نعنا، بلوکاراسئو، سیروپ موهیتو، سودا</div>
+          <div class="card-footer">
+            <div class="item-desc">لیمو، نعنا، بلوکاراسئو، سیروپ موهیتو، سودا</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card mocktailsmoothie">
+        <div class="card mocktailsmoothie" data-item-id="lemonade" data-name-fa="لیموناد" data-name-en="Lemonade" data-price="287" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Lemonade">
+              <img class="" src="/img/icon-menu.svg" alt="Lemonade" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">لیموناد</div>
@@ -2022,13 +2563,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">لیمو تازه، سیروپ لیمو، سودا </div>
+          <div class="card-footer">
+            <div class="item-desc">لیمو تازه، سیروپ لیمو، سودا </div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card mocktailsmoothie">
+        <div class="card mocktailsmoothie" data-item-id="pink-punch" data-name-fa="رِد موهیتو" data-name-en="Red mojito" data-price="317" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Red mojito">
+              <img class="" src="/img/icon-menu.svg" alt="Red mojito" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">رِد موهیتو</div>
@@ -2044,13 +2588,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">لیمو‌، نعنا، توت فرنگی، موهیتو، سودا…</div>
+          <div class="card-footer">
+            <div class="item-desc">لیمو‌، نعنا، توت فرنگی، موهیتو، سودا…</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card mocktailsmoothie">
+        <div class="card mocktailsmoothie" data-item-id="red-berry-smoothie" data-name-fa="اسموتی میوه‌های قرمز" data-name-en="Red Berry Smoothie" data-price="317" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Red Berry Smoothie">
+              <img class="" src="/img/icon-menu.svg" alt="Red Berry Smoothie" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">اسموتی میوه‌های قرمز</div>
@@ -2066,13 +2613,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">شاهتوت، البالو، آب البالو…</div>
+          <div class="card-footer">
+            <div class="item-desc">شاهتوت، البالو، آب البالو…</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card mocktailsmoothie">
+        <div class="card mocktailsmoothie" data-item-id="sour-smoothie" data-name-fa="اسموتی ترش" data-name-en="Sour Smoothie" data-price="317" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Sour Smoothie">
+              <img class="" src="/img/icon-menu.svg" alt="Sour Smoothie" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">اسموتی ترش</div>
@@ -2088,13 +2638,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">لواشک، سیروپ تمبر هندی، آب البالو…</div>
+          <div class="card-footer">
+            <div class="item-desc">لواشک، سیروپ تمبر هندی، آب البالو…</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card mocktailsmoothie">
+        <div class="card mocktailsmoothie" data-item-id="orange-lychee" data-name-fa="پرتقال لایچی" data-name-en="Orange Lychee" data-price="317" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Orange Lychee">
+              <img class="" src="/img/icon-menu.svg" alt="Orange Lychee" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">پرتقال لایچی</div>
@@ -2110,13 +2663,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">سیروپ تمبر هندی، هایمیکس لایچی، آب پرتغال …</div>
+          <div class="card-footer">
+            <div class="item-desc">سیروپ تمبر هندی، هایمیکس لایچی، آب پرتغال …</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card mocktailsmoothie">
+        <div class="card mocktailsmoothie" data-item-id="item-1780160117342" data-name-fa="پینک پانچ" data-name-en="Pink punch" data-price="327" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Pink punch">
+              <img class="" src="/img/icon-menu.svg" alt="Pink punch" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">پینک پانچ</div>
@@ -2132,13 +2688,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">موز، شاهتوت، آب انبه…</div>
+          <div class="card-footer">
+            <div class="item-desc">موز، شاهتوت، آب انبه…</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card mocktailsmoothie">
+        <div class="card mocktailsmoothie" data-item-id="item-1780999089996" data-name-fa="کارسولیمون" data-name-en="Cursolimon" data-price="297" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Cursolimon">
+              <img class="" src="/img/icon-menu.svg" alt="Cursolimon" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">کارسولیمون</div>
@@ -2154,13 +2713,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">بلو‌ کاراسائو، لیمو تازه، سودا، یخ…</div>
+          <div class="card-footer">
+            <div class="item-desc">بلو‌ کاراسائو، لیمو تازه، سودا، یخ…</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card mocktailsmoothie">
+        <div class="card mocktailsmoothie" data-item-id="item-1780999208665" data-name-fa="رزبری " data-name-en="Raspberry" data-price="297" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Raspberry">
+              <img class="" src="/img/icon-menu.svg" alt="Raspberry" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">رزبری </div>
@@ -2176,13 +2738,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">سیروپ رزبری، لیمو تازه، نعنا، یخ…</div>
+          <div class="card-footer">
+            <div class="item-desc">سیروپ رزبری، لیمو تازه، نعنا، یخ…</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card mocktailsmoothie">
+        <div class="card mocktailsmoothie" data-item-id="item-1781455904800" data-name-fa="پینک لیموناد" data-name-en="Pink lemonade" data-price="307" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Pink lemonade">
+              <img class="" src="/img/icon-menu.svg" alt="Pink lemonade" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">پینک لیموناد</div>
@@ -2198,13 +2763,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">سیروپ توت‌فرنگی، هایمیکس، لیمو، سیروپ لیموناد، سودا، یخ</div>
+          <div class="card-footer">
+            <div class="item-desc">سیروپ توت‌فرنگی، هایمیکس، لیمو، سیروپ لیموناد، سودا، یخ</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card mocktailsmoothie">
+        <div class="card mocktailsmoothie" data-item-id="new-item-1786476242792" data-name-fa="سانی پاپ" data-name-en="Suny pop" data-price="317" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Suny pop">
+              <img class="" src="/img/icon-menu.svg" alt="Suny pop" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">سانی پاپ</div>
@@ -2220,13 +2788,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">سیروپ پشن‌فروت، سیروپ گوآوا، لیموترش تازه….</div>
+          <div class="card-footer">
+            <div class="item-desc">سیروپ پشن‌فروت، سیروپ گوآوا، لیموترش تازه….</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card mocktailsmoothie">
+        <div class="card mocktailsmoothie" data-item-id="new-item-1786476343435" data-name-fa="ا‌وشن پاپ" data-name-en="Oashen pop" data-price="317" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Oashen pop">
+              <img class="" src="/img/icon-menu.svg" alt="Oashen pop" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">ا‌وشن پاپ</div>
@@ -2242,13 +2813,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">سیروپ کاراسئو، سیروپ پشن فروت، آب آناناس…</div>
+          <div class="card-footer">
+            <div class="item-desc">سیروپ کاراسئو، سیروپ پشن فروت، آب آناناس…</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card mocktailsmoothie card-last">
+        <div class="card mocktailsmoothie card-last" data-item-id="new-item-1787389881972" data-name-fa="پینوکولادا" data-name-en="Pinocolada" data-price="317" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Pinocolada">
+              <img class="" src="/img/icon-menu.svg" alt="Pinocolada" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">پینوکولادا</div>
@@ -2264,7 +2838,10 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">سیروپ نارگیل، پشن‌فروت، لیمو‌تازه،آب آناناس، سودا</div>
+          <div class="card-footer">
+            <div class="item-desc">سیروپ نارگیل، پشن‌فروت، لیمو‌تازه،آب آناناس، سودا</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
       </div>
@@ -2275,10 +2852,10 @@
           <span>شیک ها</span>
         </div>
         
-        <div class="card milkshake">
+        <div class="card milkshake" data-item-id="vanilla" data-name-fa="وانیل" data-name-en="Vanilla" data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Vanilla">
+              <img class="" src="/img/icon-menu.svg" alt="Vanilla" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">وانیل</div>
@@ -2294,13 +2871,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card milkshake">
+        <div class="card milkshake" data-item-id="coffee" data-name-fa="قهوه" data-name-en="Coffee" data-price="387" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Coffee">
+              <img class="" src="/img/icon-menu.svg" alt="Coffee" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">قهوه</div>
@@ -2316,13 +2896,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card milkshake">
+        <div class="card milkshake" data-item-id="chocolate" data-name-fa="شکلات" data-name-en="Chocolate" data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Chocolate">
+              <img class="" src="/img/icon-menu.svg" alt="Chocolate" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">شکلات</div>
@@ -2338,13 +2921,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card milkshake">
+        <div class="card milkshake" data-item-id="peanut-butter" data-name-fa="بادام زمینی" data-name-en="Peanut Butter" data-price="397" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Peanut Butter">
+              <img class="" src="/img/icon-menu.svg" alt="Peanut Butter" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">بادام زمینی</div>
@@ -2360,13 +2946,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card milkshake">
+        <div class="card milkshake" data-item-id="banana-chocolate" data-name-fa="موز شکلات" data-name-en="Banana Chocolate" data-price="387" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Banana Chocolate">
+              <img class="" src="/img/icon-menu.svg" alt="Banana Chocolate" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">موز شکلات</div>
@@ -2382,13 +2971,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card milkshake">
+        <div class="card milkshake" data-item-id="mama-shake" data-name-fa="ماما شیک" data-name-en="Mama Shake" data-price="387" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Mama Shake">
+              <img class="" src="/img/icon-menu.svg" alt="Mama Shake" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">ماما شیک</div>
@@ -2404,13 +2996,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card milkshake">
+        <div class="card milkshake" data-item-id="new-item-1767103625146" data-name-fa="شیک نوتلا" data-name-en="nutella shake" data-price="397" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="nutella shake">
+              <img class="" src="/img/icon-menu.svg" alt="nutella shake" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">شیک نوتلا</div>
@@ -2426,13 +3021,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card milkshake">
+        <div class="card milkshake" data-item-id="new-item-1771235585616" data-name-fa="لوتوس " data-name-en="Letus" data-price="397" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Letus">
+              <img class="" src="/img/icon-menu.svg" alt="Letus" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">لوتوس </div>
@@ -2448,13 +3046,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card milkshake card-last">
+        <div class="card milkshake card-last" data-item-id="item-1778627707519" data-name-fa="شیک توت‌ فرنگی" data-name-en="Strawberry" data-price="397" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Strawberry">
+              <img class="" src="/img/icon-menu.svg" alt="Strawberry" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">شیک توت‌ فرنگی</div>
@@ -2470,7 +3071,10 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
       </div>
@@ -2481,10 +3085,10 @@
           <span>دسر و کیک</span>
         </div>
         
-        <div class="card dessert">
+        <div class="card dessert" data-item-id="new-item-1771236386540" data-name-fa="سن بروانی " data-name-en="Brownie" data-price="317" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Brownie">
+              <img class="" src="/img/icon-menu.svg" alt="Brownie" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">سن بروانی </div>
@@ -2500,13 +3104,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">ترکیب چیز کیک سن سباستین و کیک برونی</div>
+          <div class="card-footer">
+            <div class="item-desc">ترکیب چیز کیک سن سباستین و کیک برونی</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card dessert">
+        <div class="card dessert" data-item-id="new-item-1786475316354" data-name-fa="تیرامیسو" data-name-en="Tiramisu " data-price="317" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Tiramisu ">
+              <img class="" src="/img/icon-menu.svg" alt="Tiramisu " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">تیرامیسو</div>
@@ -2522,13 +3129,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card dessert">
+        <div class="card dessert" data-item-id="new-item-1787390147475" data-name-fa="جار‌کیک شکلاتی" data-name-en="New Item" data-price="297" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="New Item">
+              <img class="" src="/img/icon-menu.svg" alt="New Item" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">جار‌کیک شکلاتی</div>
@@ -2544,13 +3154,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card dessert">
+        <div class="card dessert" data-item-id="new-item-1787390176797" data-name-fa="براونی باکس ۲ نفره" data-name-en="New Item" data-price="397" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="New Item">
+              <img class="" src="/img/icon-menu.svg" alt="New Item" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">براونی باکس ۲ نفره</div>
@@ -2566,13 +3179,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">با سُس شکلات</div>
+          <div class="card-footer">
+            <div class="item-desc">با سُس شکلات</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card dessert">
+        <div class="card dessert" data-item-id="new-item-1787390243654" data-name-fa="براونی کلاود" data-name-en="Brwonie cloud" data-price="537" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Brwonie cloud">
+              <img class="" src="/img/icon-menu.svg" alt="Brwonie cloud" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">براونی کلاود</div>
@@ -2588,13 +3204,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">دسر نرم، لطیف با براونی و بستنی وانیل و کاکائو</div>
+          <div class="card-footer">
+            <div class="item-desc">دسر نرم، لطیف با براونی و بستنی وانیل و کاکائو</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card dessert">
+        <div class="card dessert" data-item-id="new-item-1791744201032" data-name-fa="دریم چاکلت ۲نفره" data-name-en="Dream chocolate " data-price="477" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Dream chocolate ">
+              <img class="" src="/img/icon-menu.svg" alt="Dream chocolate " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">دریم چاکلت ۲نفره</div>
@@ -2610,13 +3229,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">با روکش شکلات تخته ای</div>
+          <div class="card-footer">
+            <div class="item-desc">با روکش شکلات تخته ای</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card dessert">
+        <div class="card dessert" data-item-id="new-item-1793541264770" data-name-fa="هویج گردو خامه" data-name-en="" data-price="317" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="">
+              <img class="" src="/img/icon-menu.svg" alt="" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">هویج گردو خامه</div>
@@ -2632,13 +3254,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card dessert">
+        <div class="card dessert" data-item-id="new-item-1793541306107" data-name-fa="چیز باقلوا" data-name-en="New Item" data-price="317" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="New Item">
+              <img class="" src="/img/icon-menu.svg" alt="New Item" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">چیز باقلوا</div>
@@ -2654,13 +3279,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">ترکیبی از چیز کیک و لایه بیرونی باقلوا</div>
+          <div class="card-footer">
+            <div class="item-desc">ترکیبی از چیز کیک و لایه بیرونی باقلوا</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card dessert">
+        <div class="card dessert" data-item-id="new-item-1793541346431" data-name-fa="تیرامیسو ماگ" data-name-en="New Item" data-price="357" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="New Item">
+              <img class="" src="/img/icon-menu.svg" alt="New Item" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">تیرامیسو ماگ</div>
@@ -2676,13 +3304,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">ماگ شکلاتی خوراکی با مغز تیرامیسو</div>
+          <div class="card-footer">
+            <div class="item-desc">ماگ شکلاتی خوراکی با مغز تیرامیسو</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card dessert">
+        <div class="card dessert" data-item-id="new-item-1794750554578" data-name-fa="کیک رژیمی" data-name-en="New Item" data-price="297" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="New Item">
+              <img class="" src="/img/icon-menu.svg" alt="New Item" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">کیک رژیمی</div>
@@ -2698,13 +3329,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">جو دوسر، گردو، شکلات تیکه ای تلخ، موز</div>
+          <div class="card-footer">
+            <div class="item-desc">جو دوسر، گردو، شکلات تیکه ای تلخ، موز</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card dessert">
+        <div class="card dessert" data-item-id="new-item-1797699539748" data-name-fa="جار کیک اورئو" data-name-en="Oreo " data-price="327" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Oreo ">
+              <img class="" src="/img/icon-menu.svg" alt="Oreo " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">جار کیک اورئو</div>
@@ -2720,13 +3354,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card dessert">
+        <div class="card dessert" data-item-id="new-item-1797862409766" data-name-fa="جارکیک موکا" data-name-en="Mocka cake" data-price="317" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Mocka cake">
+              <img class="" src="/img/icon-menu.svg" alt="Mocka cake" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">جارکیک موکا</div>
@@ -2742,13 +3379,16 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card dessert card-last">
+        <div class="card dessert card-last" data-item-id="new-item-1797862459856" data-name-fa="موس شکلاتی " data-name-en="Chocolate mousse " data-price="327" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Chocolate mousse ">
+              <img class="" src="/img/icon-menu.svg" alt="Chocolate mousse " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">موس شکلاتی </div>
@@ -2764,7 +3404,10 @@
               </div>
             </div>
           </div>
-          
+          <div class="card-footer">
+            <div class="item-desc"></div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
       </div>
@@ -2775,10 +3418,10 @@
           <span>ساندویچ</span>
         </div>
         
-        <div class="card sandwich">
+        <div class="card sandwich" data-item-id="new-item-1788026589031" data-name-fa="فوکاچیا چیکن پستو" data-name-en="Focaccia chicken pesto " data-price="667" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Focaccia chicken pesto ">
+              <img class="" src="/img/icon-menu.svg" alt="Focaccia chicken pesto " loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">فوکاچیا چیکن پستو</div>
@@ -2794,13 +3437,16 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">نان فوکاچیا، مرغ مرینت شده، سس پستو، پنیر موزارلا، گوجه خشک مرینت شده، کاهو فرانسوی.</div>
+          <div class="card-footer">
+            <div class="item-desc">نان فوکاچیا، مرغ مرینت شده، سس پستو، پنیر موزارلا، گوجه خشک مرینت شده، کاهو فرانسوی.</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
-        <div class="card sandwich card-last">
+        <div class="card sandwich card-last" data-item-id="new-item-1788026738683" data-name-fa="فوکاچیا رست بیف" data-name-en="Focaccia rostbif" data-price="767" data-img="/img/icon-menu.svg">
           <div class="card-main">
             <div class="card-img">
-              <img style="width: 56px !important; height: 56px !important" src="/img/icon-menu.svg" alt="Focaccia rostbif">
+              <img class="" src="/img/icon-menu.svg" alt="Focaccia rostbif" loading="lazy" decoding="async">
             </div>
             <div class="card-info">
               <div class="item-title">فوکاچیا رست بیف</div>
@@ -2816,7 +3462,10 @@
               </div>
             </div>
           </div>
-          <div class="item-desc">نان فوکاچیا، گوشت رست‌بیف، پیاز کاراملی، پنیر گودا، گوجه خشک مرینت شده، کاهو فرانسوی.</div>
+          <div class="card-footer">
+            <div class="item-desc">نان فوکاچیا، گوشت رست‌بیف، پیاز کاراملی، پنیر گودا، گوجه خشک مرینت شده، کاهو فرانسوی.</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       
       </div>
@@ -2825,6 +3474,33 @@
             <div style=" height: 20px;"></div>
 
         </main>
+
+        <button type="button" class="cart-fab" id="cartFab" aria-label="سبد خرید" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 8h14l-1 12H6L5 8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                <path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+        </button>
+
+        <div class="cart-backdrop" id="cartBackdrop"></div>
+
+        <section class="cart-sheet" id="cartSheet" role="dialog" aria-modal="true" aria-labelledby="cartTitle"
+            aria-hidden="true" tabindex="-1">
+            <div class="cart-sheet-header">
+                <h2 class="cart-sheet-title" id="cartTitle">سبد خرید (۰)</h2>
+                <button type="button" class="cart-close" id="cartClose" aria-label="بستن سبد خرید">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.6"
+                            stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+            <div class="cart-list" id="cartList"></div>
+            <div class="cart-sheet-footer">
+                <span>هزینه کل:</span>
+                <span class="cart-total"><span class="cart-total-dot"></span><span id="cartTotal">0 T</span></span>
+            </div>
+        </section>
     </div>
 
 
@@ -2832,293 +3508,98 @@
 </body>
 
 <script>
-    // Wait for DOM to be fully loaded
     document.addEventListener('DOMContentLoaded', function () {
-        // Get all tab items and category sections
-        const tabs = document.querySelectorAll('.tab-item');
+        const tabs = Array.from(document.querySelectorAll('.tab-item'));
         const menuList = document.querySelector('.menu-list');
         const tabsContainer = document.querySelector('.tabs');
+        const categoryClasses = ["espressobar","brewedcoffee","icedcoffee","teainfusion","hotdrinks","mocktailsmoothie","milkshake","dessert","sandwich"];
+        const categories = categoryClasses.map(id => {
+            const element = document.querySelector(`.${id}`);
+            return element ? { id, element, tab: tabs.find(tab => tab.dataset.target === id) } : null;
+        }).filter(Boolean);
 
-        // Flags to control observer behavior
-        let disableObserver = false;
-        let isManualScroll = false;
-        let manualScrollTimeout = null;
+        let activeCategory = '';
+        let scrollLock = null;
 
-        // Set the first tab as active by default
-        if (tabs.length > 0) {
-            tabs[0].classList.add('active');
-            // Scroll to first tab initially
-            setTimeout(() => scrollTabIntoView(tabs[0]), 100);
-        }
-
-        // Function to remove active class from all tabs
-        function removeActiveClass() {
-            tabs.forEach(tab => {
-                tab.classList.remove('active');
-            });
-        }
-
-        // Function to scroll tabs container to make active tab visible
         function scrollTabIntoView(activeTab) {
             if (!activeTab || !tabsContainer) return;
+            const tabRect = activeTab.getBoundingClientRect();
+            const boxRect = tabsContainer.getBoundingClientRect();
+            tabsContainer.scrollBy({ left: tabRect.right - boxRect.right, behavior: 'smooth' });
+        }
 
-            const containerWidth = tabsContainer.clientWidth;
-            const tabWidth = activeTab.offsetWidth;
-            const tabRight = activeTab.offsetLeft + tabWidth;
-
-            // Position the active tab at the far right of the navbar
-            // We want the right edge of the tab to align with the right edge of the container
-            const newScrollLeft = tabRight - containerWidth;
-
-            // Smooth scroll the tabs container
-            tabsContainer.scrollTo({
-                left: newScrollLeft,
-                behavior: 'smooth'
+        function activateCategory(category, moveTab = true) {
+            if (category === activeCategory) return;
+            activeCategory = category;
+            categories.forEach(({ id, tab }) => {
+                if (tab) tab.classList.toggle('active', id === category);
             });
+            const activeTab = categories.find(cat => cat.id === category)?.tab;
+            if (moveTab && activeTab) scrollTabIntoView(activeTab);
         }
 
-        // Function to scroll to a specific category
-        function scrollToCategory(category) {
-            // Disable observer temporarily to prevent bouncing
-            disableObserver = true;
-            isManualScroll = true;
+        function categoryTop(element) {
+            return element.getBoundingClientRect().top - menuList.getBoundingClientRect().top + menuList.scrollTop;
+        }
 
-            // Find the first element with this category class
-            const targetElements = document.querySelectorAll(`.${category}`);
-            if (targetElements.length > 0) {
-                // Get the first element in the category
-                const targetElement = targetElements[0];
-
-                // Update active tab immediately
-                removeActiveClass();
-                // Find and activate the corresponding tab
-                let activeTab = null;
-                tabs.forEach(tab => {
-                    if (tab.getAttribute('data-target') === category) {
-                        tab.classList.add('active');
-                        activeTab = tab;
-                    }
-                });
-
-                // Scroll tabs container to make active tab visible
-                if (activeTab) {
-                    scrollTabIntoView(activeTab);
-                }
-
-                // Smooth scroll to the category with callback
-                targetElement.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-
-                // Re-enable observer after scroll completes
-                setTimeout(() => {
-                    disableObserver = false;
-                    isManualScroll = false;
-                }, 800); // Slightly longer than scroll animation
-
-                // Return true if successful
-                return true;
+        function updateActiveFromScroll() {
+            if (!categories.length) return;
+            if (menuList.scrollTop + menuList.clientHeight >= menuList.scrollHeight - 2) {
+                activateCategory(categories[categories.length - 1].id);
+                return;
             }
-            return false;
-        }
-
-        // Function to get category from element
-        function getElementCategory(element) {
-            // Check for category classes
-            const categoryClasses = ["espressobar","brewedcoffee","icedcoffee","teainfusion","hotdrinks","mocktailsmoothie","milkshake","dessert","sandwich"];
-
-            for (const category of categoryClasses) {
-                if (element.classList.contains(category)) {
-                    return category;
-                }
+            const marker = menuList.scrollTop + 80;
+            let current = categories[0];
+            for (const cat of categories) {
+                if (categoryTop(cat.element) <= marker) current = cat;
+                else break;
             }
-            return null;
+            activateCategory(current.id);
         }
 
-        // Add click event listeners to tabs
+        function unlockScrollSpy() {
+            if (!scrollLock) return;
+            clearTimeout(scrollLock);
+            scrollLock = null;
+        }
+
         tabs.forEach(tab => {
             tab.addEventListener('click', function (e) {
                 e.preventDefault();
-                const category = this.getAttribute('data-target');
-                if (category) {
-                    scrollToCategory(category);
-                }
+                const target = categories.find(cat => cat.id === this.dataset.target);
+                if (!target) return;
+                activateCategory(target.id);
+                const top = Math.max(0, categoryTop(target.element));
+                if (Math.abs(menuList.scrollTop - top) < 1) return;
+                clearTimeout(scrollLock);
+                scrollLock = setTimeout(() => {
+                    scrollLock = null;
+                    updateActiveFromScroll();
+                }, 1600);
+                menuList.scrollTo({ top, behavior: 'smooth' });
             });
         });
 
-        // Scroll spy functionality using Intersection Observer
-        const observerOptions = {
-            root: menuList,
-            rootMargin: '0px 0px 0px 0px',
-            threshold: [0]
-        };
-
-        // Map to store category elements for scroll spy
-        const categoryElements = new Map();
-
-        // Get all category sections
-        const categoryClasses = ["espressobar","brewedcoffee","icedcoffee","teainfusion","hotdrinks","mocktailsmoothie","milkshake","dessert","sandwich"];
-
-        // Collect all elements for each category
-        categoryClasses.forEach(category => {
-            const elements = document.querySelectorAll(`.${category}`);
-            if (elements.length > 0) {
-                // Use the first element that's likely to be visible
-                categoryElements.set(category, elements[0]);
-            }
-        });
-
-        // Create Intersection Observer
-        const observer = new IntersectionObserver((entries) => {
-            // Skip if observer is disabled (during manual navigation)
-            if (disableObserver) return;
-
-            // Debounce observer calls
-            clearTimeout(manualScrollTimeout);
-            manualScrollTimeout = setTimeout(() => {
-                let mostVisibleEntry = null;
-                let highestIntersection = 0;
-
-                // Find the most visible category
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        const intersectionRatio = entry.intersectionRatio;
-                        // Only consider entries with significant visibility
-                        if (intersectionRatio > 0.5 && intersectionRatio > highestIntersection) {
-                            highestIntersection = intersectionRatio;
-                            mostVisibleEntry = entry;
-                        }
-                    }
-                });
-
-                // If we have a clearly visible category, update active tab
-                if (mostVisibleEntry && highestIntersection > 0.5) {
-                    const element = mostVisibleEntry.target;
-                    const category = getElementCategory(element);
-
-                    if (category) {
-                        removeActiveClass();
-                        let activeTab = null;
-
-                        tabs.forEach(tab => {
-                            if (tab.getAttribute('data-target') === category) {
-                                tab.classList.add('active');
-                                activeTab = tab;
-                            }
-                        });
-
-                        // Scroll tabs container to make active tab visible
-                        if (activeTab && !isManualScroll) {
-                            setTimeout(() => scrollTabIntoView(activeTab), 100);
-                        }
-                    }
-                }
-            }, 50); // Small debounce delay
-        }, observerOptions);
-
-        // Observe each category element
-        categoryElements.forEach(element => {
-            if (element) {
-                observer.observe(element);
-            }
-        });
-
-        // Improved scroll event listener with better debouncing
-        let scrollTimeout;
-        let lastScrollTop = menuList.scrollTop;
-        let scrollDirection = 'down';
-
         menuList.addEventListener('scroll', function () {
-            // Update scroll direction
-            const currentScrollTop = menuList.scrollTop;
-            scrollDirection = currentScrollTop > lastScrollTop ? 'down' : 'up';
-            lastScrollTop = currentScrollTop;
+            if (!scrollLock) updateActiveFromScroll();
+        }, { passive: true });
 
-            // Skip if observer is disabled (during manual navigation)
-            if (disableObserver) return;
-
-            clearTimeout(scrollTimeout);
-            scrollTimeout = setTimeout(function () {
-                const scrollPosition = menuList.scrollTop + (scrollDirection === 'down' ? 200 : 100);
-
-                let currentCategory = null;
-                let closestDistance = Infinity;
-
-                // Find which category is currently most visible
-                categoryElements.forEach((element, category) => {
-                    if (!element) return;
-
-                    const elementTop = element.offsetTop;
-                    const elementHeight = element.offsetHeight;
-                    // const elementCenter = elementTop + (elementHeight / 2);
-
-                    // Calculate distance from viewport center
-                    const distance = Math.abs((elementTop) - scrollPosition);
-
-                    // Prefer categories that are closer to viewport center
-                    if (distance < closestDistance) {
-                        closestDistance = distance;
-                        currentCategory = category;
-                    }
-                });
-
-                // Only update if we found a category and it's not during manual scroll
-                if (currentCategory && !isManualScroll) {
-                    removeActiveClass();
-                    let activeTab = null;
-
-                    tabs.forEach(tab => {
-                        if (tab.getAttribute('data-target') === currentCategory) {
-                            tab.classList.add('active');
-                            activeTab = tab;
-                        }
-                    });
-
-                    // Scroll tabs container to make active tab visible
-                    if (activeTab) {
-                        setTimeout(() => scrollTabIntoView(activeTab), 100);
-                    }
-                }
-            }, 150); // Increased debounce time
+        menuList.addEventListener('scrollend', function () {
+            unlockScrollSpy();
+            updateActiveFromScroll();
         });
 
-        // Handle window resize to recalculate positions
-        let resizeTimeout;
-        window.addEventListener('resize', function () {
-            clearTimeout(resizeTimeout);
-            resizeTimeout = setTimeout(function () {
-                // Re-observe elements after resize
-                categoryElements.clear();
-                categoryClasses.forEach(category => {
-                    const elements = document.querySelectorAll(`.${category}`);
-                    if (elements.length > 0) {
-                        categoryElements.set(category, elements[0]);
-                    }
-                });
-
-                // Re-observe with updated positions
-                observer.disconnect();
-                categoryElements.forEach(element => {
-                    if (element) {
-                        observer.observe(element);
-                    }
-                });
-            }, 250);
+        ['touchstart', 'wheel', 'pointerdown'].forEach(type => {
+            menuList.addEventListener(type, unlockScrollSpy, { passive: true });
         });
 
-        // Initialize by checking current scroll position
-        setTimeout(() => {
-            menuList.dispatchEvent(new Event('scroll'));
-        }, 500);
+        window.addEventListener('resize', updateActiveFromScroll);
 
-        // Add a fallback to ensure observer gets re-enabled
-        setInterval(() => {
-            // If observer has been disabled for too long (e.g., due to an error), re-enable it
-            if (disableObserver && !isManualScroll) {
-                disableObserver = false;
-            }
-        }, 3000);
+        activateCategory(categories.length ? categories[0].id : '', false);
+        updateActiveFromScroll();
+        if (categories.length && categories[0].tab) {
+            setTimeout(() => scrollTabIntoView(categories[0].tab), 100);
+        }
     });
 </script>
 <script>
@@ -3145,6 +3626,240 @@
             e.preventDefault(); visit(url.href, true);
         }, true);
         window.addEventListener('popstate', () => visit(location.href, false));
+    })();
+</script>
+<script>
+    (function () {
+        const CART_KEY = 'tiaCafeCart';
+        const appContainer = document.querySelector('.app-container');
+        const cards = Array.from(document.querySelectorAll('.card[data-item-id]'));
+        const catalog = new Map(cards.map(card => [card.dataset.itemId, {
+            id: card.dataset.itemId,
+            nameFa: card.dataset.nameFa,
+            nameEn: card.dataset.nameEn,
+            price: Number(card.dataset.price) || 0,
+            img: card.dataset.img
+        }]));
+
+        const cartFab = document.getElementById('cartFab');
+        const cartSheet = document.getElementById('cartSheet');
+        const cartBackdrop = document.getElementById('cartBackdrop');
+        const cartClose = document.getElementById('cartClose');
+        const cartTitle = document.getElementById('cartTitle');
+        const cartList = document.getElementById('cartList');
+        const cartTotal = document.getElementById('cartTotal');
+
+        const ICON_PLUS = '<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+        const ICON_MINUS = '<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+        const escHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+        const isPhoto = src => /\.(png|jpe?g|gif|webp|avif|bmp)(\?.*)?$/i.test(String(src || ''));
+        const toFaDigits = value => String(value).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+        let cart = {};
+        try {
+            const stored = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
+            if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
+                Object.entries(stored).forEach(([id, qty]) => {
+                    const count = Math.min(99, Math.floor(Number(qty)));
+                    if (catalog.has(id) && count > 0) cart[id] = count;
+                });
+            }
+        } catch (e) {
+            cart = {};
+        }
+
+        let sheetOpen = false;
+
+        function saveCart() {
+            try {
+                localStorage.setItem(CART_KEY, JSON.stringify(cart));
+            } catch (e) { /* storage unavailable */ }
+        }
+
+        function stepperMarkup(id, qty, compact) {
+            const safeId = escHtml(id);
+            return `<div class="qty-stepper${compact ? ' compact' : ''}">
+                <button type="button" class="qty-btn" data-cart-action="dec" data-cart-id="${safeId}" aria-label="کاهش تعداد">${ICON_MINUS}</button>
+                <span class="qty-count">${qty}</span>
+                <button type="button" class="qty-btn" data-cart-action="inc" data-cart-id="${safeId}" aria-label="افزایش تعداد">${ICON_PLUS}</button>
+            </div>`;
+        }
+
+        function renderCardActions(card) {
+            const actions = card.querySelector('.card-actions');
+            if (!actions) return;
+            const id = card.dataset.itemId;
+            const qty = cart[id] || 0;
+            actions.innerHTML = qty
+                ? stepperMarkup(id, qty, true)
+                : `<button type="button" class="add-btn" data-cart-action="inc" data-cart-id="${escHtml(id)}" aria-label="افزودن ${escHtml(card.dataset.nameFa)}">${ICON_PLUS}</button>`;
+        }
+
+        function cartRowMarkup(item) {
+            const qty = cart[item.id];
+            return `<div class="cart-row">
+                <div class="cart-thumb"><img class="${isPhoto(item.img) ? 'photo' : ''}" src="${escHtml(item.img)}" alt="${escHtml(item.nameEn)}"></div>
+                <div class="cart-meta">
+                    <div class="cart-item-title">${escHtml(item.nameFa)} <span class="cart-item-price" dir="ltr">(${item.price} T)</span></div>
+                    <div class="cart-item-sub">${escHtml(item.nameEn)}</div>
+                </div>
+                ${stepperMarkup(item.id, qty, false)}
+            </div>`;
+        }
+
+        function openCart() {
+            if (sheetOpen || !cartFab.classList.contains('visible')) return;
+            sheetOpen = true;
+            cartSheet.classList.add('open');
+            cartBackdrop.classList.add('open');
+            cartSheet.setAttribute('aria-hidden', 'false');
+            cartFab.setAttribute('aria-expanded', 'true');
+            cartSheet.focus({ preventScroll: true });
+        }
+
+        function closeCart() {
+            if (!sheetOpen) return;
+            sheetOpen = false;
+            resetDrag();
+            cartSheet.classList.remove('open');
+            cartBackdrop.classList.remove('open');
+            cartSheet.setAttribute('aria-hidden', 'true');
+            cartFab.setAttribute('aria-expanded', 'false');
+            if (cartFab.classList.contains('visible')) cartFab.focus({ preventScroll: true });
+        }
+
+        let dragStartY = null;
+        let dragDelta = 0;
+        let dragPointerId = null;
+        let listTouchStartY = null;
+        let listTouchDragging = false;
+
+        function resetDrag() {
+            dragStartY = null;
+            dragDelta = 0;
+            dragPointerId = null;
+            listTouchStartY = null;
+            listTouchDragging = false;
+            cartSheet.classList.remove('dragging');
+            cartSheet.style.transform = '';
+        }
+
+        function applyDrag(delta) {
+            dragDelta = Math.max(0, delta);
+            cartSheet.classList.toggle('dragging', dragDelta > 0);
+            cartSheet.style.transform = dragDelta > 0 ? `translateY(${dragDelta}px)` : '';
+        }
+
+        function finishDrag() {
+            if (dragStartY === null) return;
+            const shouldClose = dragDelta > Math.max(60, cartSheet.offsetHeight * 0.2);
+            resetDrag();
+            if (shouldClose) closeCart();
+        }
+
+        const sheetHeader = cartSheet.querySelector('.cart-sheet-header');
+        sheetHeader.addEventListener('pointerdown', event => {
+            if (!sheetOpen || event.button > 0 || event.target.closest('button')) return;
+            dragStartY = event.clientY;
+            dragDelta = 0;
+            dragPointerId = event.pointerId;
+            sheetHeader.setPointerCapture(event.pointerId);
+            cartSheet.classList.add('dragging');
+        });
+        sheetHeader.addEventListener('pointermove', event => {
+            if (dragPointerId !== event.pointerId) return;
+            applyDrag(event.clientY - dragStartY);
+        });
+        function finishHeaderPointer(event) {
+            if (dragPointerId !== event.pointerId) return;
+            if (sheetHeader.hasPointerCapture(event.pointerId)) sheetHeader.releasePointerCapture(event.pointerId);
+            finishDrag();
+        }
+        sheetHeader.addEventListener('pointerup', finishHeaderPointer);
+        sheetHeader.addEventListener('pointercancel', finishHeaderPointer);
+        sheetHeader.addEventListener('lostpointercapture', finishHeaderPointer);
+
+        cartList.addEventListener('touchstart', event => {
+            listTouchDragging = false;
+            if (!sheetOpen || cartList.scrollTop > 0 || event.touches.length !== 1 || event.target.closest('button')) {
+                listTouchStartY = null;
+                return;
+            }
+            listTouchStartY = event.touches[0].clientY;
+        }, { passive: true });
+        cartList.addEventListener('touchmove', event => {
+            if (listTouchStartY === null || event.touches.length !== 1) return;
+            const delta = event.touches[0].clientY - listTouchStartY;
+            if (!listTouchDragging) {
+                if (delta <= 0) {
+                    listTouchStartY = null;
+                    return;
+                }
+                listTouchDragging = true;
+                dragStartY = listTouchStartY;
+            }
+            applyDrag(delta);
+            if (event.cancelable) event.preventDefault();
+        }, { passive: false });
+        function finishListTouch() {
+            if (listTouchDragging) finishDrag();
+            listTouchStartY = null;
+            listTouchDragging = false;
+        }
+        cartList.addEventListener('touchend', finishListTouch);
+        cartList.addEventListener('touchcancel', finishListTouch);
+
+        function render() {
+            cards.forEach(renderCardActions);
+
+            const items = Object.keys(cart).map(id => catalog.get(id)).filter(Boolean);
+            let count = 0;
+            let total = 0;
+            items.forEach(item => {
+                count += cart[item.id];
+                total += cart[item.id] * item.price;
+            });
+
+            cartTitle.textContent = `سبد خرید (${toFaDigits(count)})`;
+            cartTotal.textContent = `${total} T`;
+
+            const scrollTop = cartList.scrollTop;
+            cartList.innerHTML = items.length
+                ? items.map(cartRowMarkup).join('')
+                : '<div class="cart-empty">سبد خرید خالی است</div>';
+            cartList.scrollTop = scrollTop;
+
+            const hasItems = count > 0;
+            cartFab.classList.toggle('visible', hasItems);
+            cartFab.setAttribute('aria-label', `سبد خرید (${toFaDigits(count)})`);
+            if (!hasItems) closeCart();
+            saveCart();
+        }
+
+        function changeQty(id, delta) {
+            if (!catalog.has(id)) return;
+            const next = Math.min(99, Math.max(0, (cart[id] || 0) + delta));
+            if (next === 0) delete cart[id];
+            else cart[id] = next;
+            render();
+        }
+
+        appContainer.addEventListener('click', event => {
+            const button = event.target.closest('[data-cart-action]');
+            if (!button) return;
+            changeQty(button.dataset.cartId, button.dataset.cartAction === 'inc' ? 1 : -1);
+        });
+        cartFab.addEventListener('click', openCart);
+        cartClose.addEventListener('click', closeCart);
+        cartBackdrop.addEventListener('click', closeCart);
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeCart();
+        });
+
+        render();
     })();
 </script>
 
