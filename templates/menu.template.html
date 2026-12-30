@@ -101,6 +101,7 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            overflow: clip;
             user-select: none;
         }
 
@@ -166,6 +167,7 @@
             border-bottom: 1.5px solid transparent;
             font-weight: 600;
             white-space: nowrap;
+            transition: color 0.25s ease, border-bottom-color 0.25s ease;
         }
 
         .tab-item svg {
@@ -241,7 +243,7 @@
         .card {
             background: var(--card-bg);
             border-radius: 16px;
-            padding: 16px 20px 16px 0;
+            padding: 16px 20px;
             margin-bottom: 16px;
             display: flex;
             flex-direction: column;
@@ -337,12 +339,327 @@
             direction: ltr;
         }
 
+        .card-footer {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
         .item-desc {
+            flex: 1;
+            min-width: 0;
             font-size: 0.6rem;
             color: var(--text-dark);
             line-height: 1.4;
-            margin-top: 16px;
             font-weight: 500;
+        }
+
+        .card-actions {
+            flex-shrink: 0;
+        }
+
+        /* Cart */
+        .add-btn {
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            border: 0;
+            border-radius: 6px;
+            background: #D9D9D9;
+            color: #1e1e1e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .add-btn svg {
+            width: 10px;
+            height: 10px;
+        }
+
+        .qty-stepper {
+            display: flex;
+            direction: ltr;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .qty-btn {
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border: 0;
+            border-radius: 6px;
+            background: var(--primary-blue);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .qty-btn svg {
+            width: 11px;
+            height: 11px;
+        }
+
+        .qty-count {
+            min-width: 10px;
+            text-align: center;
+            font-family: 'Geist';
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #101010;
+        }
+
+        .qty-stepper.compact {
+            width: 53px;
+            height: 20px;
+            padding: 0 2px;
+            justify-content: space-between;
+            gap: 0;
+            border-radius: 6px;
+            background: var(--primary-blue);
+        }
+
+        .qty-stepper.compact .qty-btn {
+            width: 16px;
+            height: 16px;
+            background: transparent;
+        }
+
+        .qty-stepper.compact .qty-btn svg {
+            width: 9px;
+            height: 9px;
+        }
+
+        .qty-stepper.compact .qty-count {
+            color: #ffffff;
+            font-size: 0.7rem;
+        }
+
+        .cart-fab {
+            position: absolute;
+            right: 20px;
+            bottom: 24px;
+            z-index: 20;
+            width: 56px;
+            height: 56px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            color: #ffffff;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(16, 16, 16, 0.18);
+        }
+
+        .cart-fab.visible {
+            display: flex;
+        }
+
+        .cart-fab svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .cart-backdrop {
+            position: absolute;
+            inset: 0;
+            z-index: 30;
+            background: transparent;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .cart-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .cart-sheet {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 40;
+            height: 440px;
+            max-height: 88%;
+            background: #ffffff;
+            border: 1px solid #E4E8EB;
+            border-bottom: 0;
+            border-radius: 18px 18px 0 0;
+            display: flex;
+            flex-direction: column;
+            visibility: hidden;
+            transform: translateY(100%);
+            transition: transform 0.25s ease, visibility 0s linear 0.25s;
+            pointer-events: none;
+        }
+
+        .cart-sheet.open {
+            visibility: visible;
+            transform: translateY(0);
+            transition: transform 0.25s ease, visibility 0s;
+            pointer-events: auto;
+        }
+
+        .cart-sheet.dragging {
+            transition: none;
+        }
+
+        .cart-sheet:focus {
+            outline: none;
+        }
+
+        .cart-sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid #E4E8EB;
+            flex-shrink: 0;
+            touch-action: none;
+            cursor: grab;
+        }
+
+        .cart-sheet.dragging .cart-sheet-header {
+            cursor: grabbing;
+        }
+
+        .cart-sheet-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #202020;
+        }
+
+        .cart-close {
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #1e1e1e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .cart-close svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .cart-list {
+            flex: 1;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: none;
+        }
+
+        .cart-list::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cart-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid #E4E8EB;
+        }
+
+        .cart-thumb {
+            width: 50px;
+            height: 50px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            background: #BFBFBF29;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .cart-thumb img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+
+        .cart-thumb img.photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cart-meta {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .cart-item-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #101010;
+        }
+
+        .cart-item-price {
+            font-family: 'Geist';
+            font-weight: 400;
+            direction: ltr;
+            unicode-bidi: embed;
+        }
+
+        .cart-item-sub {
+            font-size: 0.7rem;
+            color: var(--primary-blue);
+        }
+
+        .cart-empty {
+            padding: 40px 20px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-gray);
+        }
+
+        .cart-sheet-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-top: 1px solid #E4E8EB;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #202020;
+        }
+
+        .cart-total {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            direction: ltr;
+            font-family: 'Geist';
+            color: #101010;
+        }
+
+        .cart-total-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary-blue);
         }
     </style>
 </head>
@@ -390,6 +707,33 @@
             <div style=" height: 20px;"></div>
 
         </main>
+
+        <button type="button" class="cart-fab" id="cartFab" aria-label="سبد خرید" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 8h14l-1 12H6L5 8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                <path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+        </button>
+
+        <div class="cart-backdrop" id="cartBackdrop"></div>
+
+        <section class="cart-sheet" id="cartSheet" role="dialog" aria-modal="true" aria-labelledby="cartTitle"
+            aria-hidden="true" tabindex="-1">
+            <div class="cart-sheet-header">
+                <h2 class="cart-sheet-title" id="cartTitle">سبد خرید (۰)</h2>
+                <button type="button" class="cart-close" id="cartClose" aria-label="بستن سبد خرید">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.6"
+                            stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+            <div class="cart-list" id="cartList"></div>
+            <div class="cart-sheet-footer">
+                <span>هزینه کل:</span>
+                <span class="cart-total"><span class="cart-total-dot"></span><span id="cartTotal">0 T</span></span>
+            </div>
+        </section>
     </div>
 
 
@@ -397,293 +741,98 @@
 </body>
 
 <script>
-    // Wait for DOM to be fully loaded
     document.addEventListener('DOMContentLoaded', function () {
-        // Get all tab items and category sections
-        const tabs = document.querySelectorAll('.tab-item');
+        const tabs = Array.from(document.querySelectorAll('.tab-item'));
         const menuList = document.querySelector('.menu-list');
         const tabsContainer = document.querySelector('.tabs');
+        const categoryClasses = {{CATEGORIESJS}};
+        const categories = categoryClasses.map(id => {
+            const element = document.querySelector(`.${id}`);
+            return element ? { id, element, tab: tabs.find(tab => tab.dataset.target === id) } : null;
+        }).filter(Boolean);
 
-        // Flags to control observer behavior
-        let disableObserver = false;
-        let isManualScroll = false;
-        let manualScrollTimeout = null;
+        let activeCategory = '';
+        let scrollLock = null;
 
-        // Set the first tab as active by default
-        if (tabs.length > 0) {
-            tabs[0].classList.add('active');
-            // Scroll to first tab initially
-            setTimeout(() => scrollTabIntoView(tabs[0]), 100);
-        }
-
-        // Function to remove active class from all tabs
-        function removeActiveClass() {
-            tabs.forEach(tab => {
-                tab.classList.remove('active');
-            });
-        }
-
-        // Function to scroll tabs container to make active tab visible
         function scrollTabIntoView(activeTab) {
             if (!activeTab || !tabsContainer) return;
+            const tabRect = activeTab.getBoundingClientRect();
+            const boxRect = tabsContainer.getBoundingClientRect();
+            tabsContainer.scrollBy({ left: tabRect.right - boxRect.right, behavior: 'smooth' });
+        }
 
-            const containerWidth = tabsContainer.clientWidth;
-            const tabWidth = activeTab.offsetWidth;
-            const tabRight = activeTab.offsetLeft + tabWidth;
-
-            // Position the active tab at the far right of the navbar
-            // We want the right edge of the tab to align with the right edge of the container
-            const newScrollLeft = tabRight - containerWidth;
-
-            // Smooth scroll the tabs container
-            tabsContainer.scrollTo({
-                left: newScrollLeft,
-                behavior: 'smooth'
+        function activateCategory(category, moveTab = true) {
+            if (category === activeCategory) return;
+            activeCategory = category;
+            categories.forEach(({ id, tab }) => {
+                if (tab) tab.classList.toggle('active', id === category);
             });
+            const activeTab = categories.find(cat => cat.id === category)?.tab;
+            if (moveTab && activeTab) scrollTabIntoView(activeTab);
         }
 
-        // Function to scroll to a specific category
-        function scrollToCategory(category) {
-            // Disable observer temporarily to prevent bouncing
-            disableObserver = true;
-            isManualScroll = true;
+        function categoryTop(element) {
+            return element.getBoundingClientRect().top - menuList.getBoundingClientRect().top + menuList.scrollTop;
+        }
 
-            // Find the first element with this category class
-            const targetElements = document.querySelectorAll(`.${category}`);
-            if (targetElements.length > 0) {
-                // Get the first element in the category
-                const targetElement = targetElements[0];
-
-                // Update active tab immediately
-                removeActiveClass();
-                // Find and activate the corresponding tab
-                let activeTab = null;
-                tabs.forEach(tab => {
-                    if (tab.getAttribute('data-target') === category) {
-                        tab.classList.add('active');
-                        activeTab = tab;
-                    }
-                });
-
-                // Scroll tabs container to make active tab visible
-                if (activeTab) {
-                    scrollTabIntoView(activeTab);
-                }
-
-                // Smooth scroll to the category with callback
-                targetElement.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-
-                // Re-enable observer after scroll completes
-                setTimeout(() => {
-                    disableObserver = false;
-                    isManualScroll = false;
-                }, 800); // Slightly longer than scroll animation
-
-                // Return true if successful
-                return true;
+        function updateActiveFromScroll() {
+            if (!categories.length) return;
+            if (menuList.scrollTop + menuList.clientHeight >= menuList.scrollHeight - 2) {
+                activateCategory(categories[categories.length - 1].id);
+                return;
             }
-            return false;
-        }
-
-        // Function to get category from element
-        function getElementCategory(element) {
-            // Check for category classes
-            const categoryClasses = {{CATEGORIESJS}};
-
-            for (const category of categoryClasses) {
-                if (element.classList.contains(category)) {
-                    return category;
-                }
+            const marker = menuList.scrollTop + 80;
+            let current = categories[0];
+            for (const cat of categories) {
+                if (categoryTop(cat.element) <= marker) current = cat;
+                else break;
             }
-            return null;
+            activateCategory(current.id);
         }
 
-        // Add click event listeners to tabs
+        function unlockScrollSpy() {
+            if (!scrollLock) return;
+            clearTimeout(scrollLock);
+            scrollLock = null;
+        }
+
         tabs.forEach(tab => {
             tab.addEventListener('click', function (e) {
                 e.preventDefault();
-                const category = this.getAttribute('data-target');
-                if (category) {
-                    scrollToCategory(category);
-                }
+                const target = categories.find(cat => cat.id === this.dataset.target);
+                if (!target) return;
+                activateCategory(target.id);
+                const top = Math.max(0, categoryTop(target.element));
+                if (Math.abs(menuList.scrollTop - top) < 1) return;
+                clearTimeout(scrollLock);
+                scrollLock = setTimeout(() => {
+                    scrollLock = null;
+                    updateActiveFromScroll();
+                }, 1600);
+                menuList.scrollTo({ top, behavior: 'smooth' });
             });
         });
 
-        // Scroll spy functionality using Intersection Observer
-        const observerOptions = {
-            root: menuList,
-            rootMargin: '0px 0px 0px 0px',
-            threshold: [0]
-        };
-
-        // Map to store category elements for scroll spy
-        const categoryElements = new Map();
-
-        // Get all category sections
-        const categoryClasses = {{CATEGORIESJS}};
-
-        // Collect all elements for each category
-        categoryClasses.forEach(category => {
-            const elements = document.querySelectorAll(`.${category}`);
-            if (elements.length > 0) {
-                // Use the first element that's likely to be visible
-                categoryElements.set(category, elements[0]);
-            }
-        });
-
-        // Create Intersection Observer
-        const observer = new IntersectionObserver((entries) => {
-            // Skip if observer is disabled (during manual navigation)
-            if (disableObserver) return;
-
-            // Debounce observer calls
-            clearTimeout(manualScrollTimeout);
-            manualScrollTimeout = setTimeout(() => {
-                let mostVisibleEntry = null;
-                let highestIntersection = 0;
-
-                // Find the most visible category
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        const intersectionRatio = entry.intersectionRatio;
-                        // Only consider entries with significant visibility
-                        if (intersectionRatio > 0.5 && intersectionRatio > highestIntersection) {
-                            highestIntersection = intersectionRatio;
-                            mostVisibleEntry = entry;
-                        }
-                    }
-                });
-
-                // If we have a clearly visible category, update active tab
-                if (mostVisibleEntry && highestIntersection > 0.5) {
-                    const element = mostVisibleEntry.target;
-                    const category = getElementCategory(element);
-
-                    if (category) {
-                        removeActiveClass();
-                        let activeTab = null;
-
-                        tabs.forEach(tab => {
-                            if (tab.getAttribute('data-target') === category) {
-                                tab.classList.add('active');
-                                activeTab = tab;
-                            }
-                        });
-
-                        // Scroll tabs container to make active tab visible
-                        if (activeTab && !isManualScroll) {
-                            setTimeout(() => scrollTabIntoView(activeTab), 100);
-                        }
-                    }
-                }
-            }, 50); // Small debounce delay
-        }, observerOptions);
-
-        // Observe each category element
-        categoryElements.forEach(element => {
-            if (element) {
-                observer.observe(element);
-            }
-        });
-
-        // Improved scroll event listener with better debouncing
-        let scrollTimeout;
-        let lastScrollTop = menuList.scrollTop;
-        let scrollDirection = 'down';
-
         menuList.addEventListener('scroll', function () {
-            // Update scroll direction
-            const currentScrollTop = menuList.scrollTop;
-            scrollDirection = currentScrollTop > lastScrollTop ? 'down' : 'up';
-            lastScrollTop = currentScrollTop;
+            if (!scrollLock) updateActiveFromScroll();
+        }, { passive: true });
 
-            // Skip if observer is disabled (during manual navigation)
-            if (disableObserver) return;
-
-            clearTimeout(scrollTimeout);
-            scrollTimeout = setTimeout(function () {
-                const scrollPosition = menuList.scrollTop + (scrollDirection === 'down' ? 200 : 100);
-
-                let currentCategory = null;
-                let closestDistance = Infinity;
-
-                // Find which category is currently most visible
-                categoryElements.forEach((element, category) => {
-                    if (!element) return;
-
-                    const elementTop = element.offsetTop;
-                    const elementHeight = element.offsetHeight;
-                    // const elementCenter = elementTop + (elementHeight / 2);
-
-                    // Calculate distance from viewport center
-                    const distance = Math.abs((elementTop) - scrollPosition);
-
-                    // Prefer categories that are closer to viewport center
-                    if (distance < closestDistance) {
-                        closestDistance = distance;
-                        currentCategory = category;
-                    }
-                });
-
-                // Only update if we found a category and it's not during manual scroll
-                if (currentCategory && !isManualScroll) {
-                    removeActiveClass();
-                    let activeTab = null;
-
-                    tabs.forEach(tab => {
-                        if (tab.getAttribute('data-target') === currentCategory) {
-                            tab.classList.add('active');
-                            activeTab = tab;
-                        }
-                    });
-
-                    // Scroll tabs container to make active tab visible
-                    if (activeTab) {
-                        setTimeout(() => scrollTabIntoView(activeTab), 100);
-                    }
-                }
-            }, 150); // Increased debounce time
+        menuList.addEventListener('scrollend', function () {
+            unlockScrollSpy();
+            updateActiveFromScroll();
         });
 
-        // Handle window resize to recalculate positions
-        let resizeTimeout;
-        window.addEventListener('resize', function () {
-            clearTimeout(resizeTimeout);
-            resizeTimeout = setTimeout(function () {
-                // Re-observe elements after resize
-                categoryElements.clear();
-                categoryClasses.forEach(category => {
-                    const elements = document.querySelectorAll(`.${category}`);
-                    if (elements.length > 0) {
-                        categoryElements.set(category, elements[0]);
-                    }
-                });
-
-                // Re-observe with updated positions
-                observer.disconnect();
-                categoryElements.forEach(element => {
-                    if (element) {
-                        observer.observe(element);
-                    }
-                });
-            }, 250);
+        ['touchstart', 'wheel', 'pointerdown'].forEach(type => {
+            menuList.addEventListener(type, unlockScrollSpy, { passive: true });
         });
 
-        // Initialize by checking current scroll position
-        setTimeout(() => {
-            menuList.dispatchEvent(new Event('scroll'));
-        }, 500);
+        window.addEventListener('resize', updateActiveFromScroll);
 
-        // Add a fallback to ensure observer gets re-enabled
-        setInterval(() => {
-            // If observer has been disabled for too long (e.g., due to an error), re-enable it
-            if (disableObserver && !isManualScroll) {
-                disableObserver = false;
-            }
-        }, 3000);
+        activateCategory(categories.length ? categories[0].id : '', false);
+        updateActiveFromScroll();
+        if (categories.length && categories[0].tab) {
+            setTimeout(() => scrollTabIntoView(categories[0].tab), 100);
+        }
     });
 </script>
 <script>
@@ -710,6 +859,240 @@
             e.preventDefault(); visit(url.href, true);
         }, true);
         window.addEventListener('popstate', () => visit(location.href, false));
+    })();
+</script>
+<script>
+    (function () {
+        const CART_KEY = 'tiaCafeCart';
+        const appContainer = document.querySelector('.app-container');
+        const cards = Array.from(document.querySelectorAll('.card[data-item-id]'));
+        const catalog = new Map(cards.map(card => [card.dataset.itemId, {
+            id: card.dataset.itemId,
+            nameFa: card.dataset.nameFa,
+            nameEn: card.dataset.nameEn,
+            price: Number(card.dataset.price) || 0,
+            img: card.dataset.img
+        }]));
+
+        const cartFab = document.getElementById('cartFab');
+        const cartSheet = document.getElementById('cartSheet');
+        const cartBackdrop = document.getElementById('cartBackdrop');
+        const cartClose = document.getElementById('cartClose');
+        const cartTitle = document.getElementById('cartTitle');
+        const cartList = document.getElementById('cartList');
+        const cartTotal = document.getElementById('cartTotal');
+
+        const ICON_PLUS = '<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+        const ICON_MINUS = '<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+        const escHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+        const isPhoto = src => /\.(png|jpe?g|gif|webp|avif|bmp)(\?.*)?$/i.test(String(src || ''));
+        const toFaDigits = value => String(value).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+        let cart = {};
+        try {
+            const stored = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
+            if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
+                Object.entries(stored).forEach(([id, qty]) => {
+                    const count = Math.min(99, Math.floor(Number(qty)));
+                    if (catalog.has(id) && count > 0) cart[id] = count;
+                });
+            }
+        } catch (e) {
+            cart = {};
+        }
+
+        let sheetOpen = false;
+
+        function saveCart() {
+            try {
+                localStorage.setItem(CART_KEY, JSON.stringify(cart));
+            } catch (e) { /* storage unavailable */ }
+        }
+
+        function stepperMarkup(id, qty, compact) {
+            const safeId = escHtml(id);
+            return `<div class="qty-stepper${compact ? ' compact' : ''}">
+                <button type="button" class="qty-btn" data-cart-action="dec" data-cart-id="${safeId}" aria-label="کاهش تعداد">${ICON_MINUS}</button>
+                <span class="qty-count">${qty}</span>
+                <button type="button" class="qty-btn" data-cart-action="inc" data-cart-id="${safeId}" aria-label="افزایش تعداد">${ICON_PLUS}</button>
+            </div>`;
+        }
+
+        function renderCardActions(card) {
+            const actions = card.querySelector('.card-actions');
+            if (!actions) return;
+            const id = card.dataset.itemId;
+            const qty = cart[id] || 0;
+            actions.innerHTML = qty
+                ? stepperMarkup(id, qty, true)
+                : `<button type="button" class="add-btn" data-cart-action="inc" data-cart-id="${escHtml(id)}" aria-label="افزودن ${escHtml(card.dataset.nameFa)}">${ICON_PLUS}</button>`;
+        }
+
+        function cartRowMarkup(item) {
+            const qty = cart[item.id];
+            return `<div class="cart-row">
+                <div class="cart-thumb"><img class="${isPhoto(item.img) ? 'photo' : ''}" src="${escHtml(item.img)}" alt="${escHtml(item.nameEn)}"></div>
+                <div class="cart-meta">
+                    <div class="cart-item-title">${escHtml(item.nameFa)} <span class="cart-item-price" dir="ltr">(${item.price} T)</span></div>
+                    <div class="cart-item-sub">${escHtml(item.nameEn)}</div>
+                </div>
+                ${stepperMarkup(item.id, qty, false)}
+            </div>`;
+        }
+
+        function openCart() {
+            if (sheetOpen || !cartFab.classList.contains('visible')) return;
+            sheetOpen = true;
+            cartSheet.classList.add('open');
+            cartBackdrop.classList.add('open');
+            cartSheet.setAttribute('aria-hidden', 'false');
+            cartFab.setAttribute('aria-expanded', 'true');
+            cartSheet.focus({ preventScroll: true });
+        }
+
+        function closeCart() {
+            if (!sheetOpen) return;
+            sheetOpen = false;
+            resetDrag();
+            cartSheet.classList.remove('open');
+            cartBackdrop.classList.remove('open');
+            cartSheet.setAttribute('aria-hidden', 'true');
+            cartFab.setAttribute('aria-expanded', 'false');
+            if (cartFab.classList.contains('visible')) cartFab.focus({ preventScroll: true });
+        }
+
+        let dragStartY = null;
+        let dragDelta = 0;
+        let dragPointerId = null;
+        let listTouchStartY = null;
+        let listTouchDragging = false;
+
+        function resetDrag() {
+            dragStartY = null;
+            dragDelta = 0;
+            dragPointerId = null;
+            listTouchStartY = null;
+            listTouchDragging = false;
+            cartSheet.classList.remove('dragging');
+            cartSheet.style.transform = '';
+        }
+
+        function applyDrag(delta) {
+            dragDelta = Math.max(0, delta);
+            cartSheet.classList.toggle('dragging', dragDelta > 0);
+            cartSheet.style.transform = dragDelta > 0 ? `translateY(${dragDelta}px)` : '';
+        }
+
+        function finishDrag() {
+            if (dragStartY === null) return;
+            const shouldClose = dragDelta > Math.max(60, cartSheet.offsetHeight * 0.2);
+            resetDrag();
+            if (shouldClose) closeCart();
+        }
+
+        const sheetHeader = cartSheet.querySelector('.cart-sheet-header');
+        sheetHeader.addEventListener('pointerdown', event => {
+            if (!sheetOpen || event.button > 0 || event.target.closest('button')) return;
+            dragStartY = event.clientY;
+            dragDelta = 0;
+            dragPointerId = event.pointerId;
+            sheetHeader.setPointerCapture(event.pointerId);
+            cartSheet.classList.add('dragging');
+        });
+        sheetHeader.addEventListener('pointermove', event => {
+            if (dragPointerId !== event.pointerId) return;
+            applyDrag(event.clientY - dragStartY);
+        });
+        function finishHeaderPointer(event) {
+            if (dragPointerId !== event.pointerId) return;
+            if (sheetHeader.hasPointerCapture(event.pointerId)) sheetHeader.releasePointerCapture(event.pointerId);
+            finishDrag();
+        }
+        sheetHeader.addEventListener('pointerup', finishHeaderPointer);
+        sheetHeader.addEventListener('pointercancel', finishHeaderPointer);
+        sheetHeader.addEventListener('lostpointercapture', finishHeaderPointer);
+
+        cartList.addEventListener('touchstart', event => {
+            listTouchDragging = false;
+            if (!sheetOpen || cartList.scrollTop > 0 || event.touches.length !== 1 || event.target.closest('button')) {
+                listTouchStartY = null;
+                return;
+            }
+            listTouchStartY = event.touches[0].clientY;
+        }, { passive: true });
+        cartList.addEventListener('touchmove', event => {
+            if (listTouchStartY === null || event.touches.length !== 1) return;
+            const delta = event.touches[0].clientY - listTouchStartY;
+            if (!listTouchDragging) {
+                if (delta <= 0) {
+                    listTouchStartY = null;
+                    return;
+                }
+                listTouchDragging = true;
+                dragStartY = listTouchStartY;
+            }
+            applyDrag(delta);
+            if (event.cancelable) event.preventDefault();
+        }, { passive: false });
+        function finishListTouch() {
+            if (listTouchDragging) finishDrag();
+            listTouchStartY = null;
+            listTouchDragging = false;
+        }
+        cartList.addEventListener('touchend', finishListTouch);
+        cartList.addEventListener('touchcancel', finishListTouch);
+
+        function render() {
+            cards.forEach(renderCardActions);
+
+            const items = Object.keys(cart).map(id => catalog.get(id)).filter(Boolean);
+            let count = 0;
+            let total = 0;
+            items.forEach(item => {
+                count += cart[item.id];
+                total += cart[item.id] * item.price;
+            });
+
+            cartTitle.textContent = `سبد خرید (${toFaDigits(count)})`;
+            cartTotal.textContent = `${total} T`;
+
+            const scrollTop = cartList.scrollTop;
+            cartList.innerHTML = items.length
+                ? items.map(cartRowMarkup).join('')
+                : '<div class="cart-empty">سبد خرید خالی است</div>';
+            cartList.scrollTop = scrollTop;
+
+            const hasItems = count > 0;
+            cartFab.classList.toggle('visible', hasItems);
+            cartFab.setAttribute('aria-label', `سبد خرید (${toFaDigits(count)})`);
+            if (!hasItems) closeCart();
+            saveCart();
+        }
+
+        function changeQty(id, delta) {
+            if (!catalog.has(id)) return;
+            const next = Math.min(99, Math.max(0, (cart[id] || 0) + delta));
+            if (next === 0) delete cart[id];
+            else cart[id] = next;
+            render();
+        }
+
+        appContainer.addEventListener('click', event => {
+            const button = event.target.closest('[data-cart-action]');
+            if (!button) return;
+            changeQty(button.dataset.cartId, button.dataset.cartAction === 'inc' ? 1 : -1);
+        });
+        cartFab.addEventListener('click', openCart);
+        cartClose.addEventListener('click', closeCart);
+        cartBackdrop.addEventListener('click', closeCart);
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeCart();
+        });
+
+        render();
     })();
 </script>
 

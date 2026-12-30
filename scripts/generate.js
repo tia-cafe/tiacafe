@@ -63,10 +63,12 @@ function generateMenuItems(category) {
     const cardClass = isLast ? `card ${category.id} card-last` : `card ${category.id}`;
     const price1 = item.price1 ? String(item.price1).trim() : '';
     const price2 = item.price2 ? String(item.price2).trim() : '';
+    // shortcut: cart uses price1 when an item has two prices; add a variant picker if price2 is used.
+    const priceMatch = (price1 || price2).match(/\d+/);
 
-    if (price1 || price2) {
+    if (priceMatch) {
       itemsHTML += `
-        <div class="${cardClass}">
+        <div class="${cardClass}" data-item-id="${esc(item.id)}" data-name-fa="${esc(item.nameFA)}" data-name-en="${esc(item.nameEN)}" data-price="${priceMatch[0]}" data-img="${esc(item.img)}">
           <div class="card-main">
             <div class="card-img">
               ${itemImgTag(item)}
@@ -90,7 +92,10 @@ function generateMenuItems(category) {
               </div>
             </div>
           </div>
-          ${item.description ? `<div class="item-desc">${esc(item.description).replace(/\n/g, "<br/>")}</div>` : ''}
+          <div class="card-footer">
+            <div class="item-desc">${item.description ? esc(item.description).replace(/\n/g, "<br/>") : ''}</div>
+            <div class="card-actions"></div>
+          </div>
         </div>
       `;
     } else {
