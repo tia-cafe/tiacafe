@@ -3714,7 +3714,7 @@
 <script>
     (function () {
         const CART_KEY = 'tiaCafeCart';
-        const CART_TTL = 2 * 60 * 60 * 1000;
+        const CART_TTL = 7200000;
         const appContainer = document.querySelector('.app-container');
         const cards = Array.from(document.querySelectorAll('.card[data-item-id]'));
         const catalog = new Map(cards.map(card => [card.dataset.itemId, {
