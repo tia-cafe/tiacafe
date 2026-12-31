@@ -2,7 +2,8 @@
   "homepage": {
     "heroImg": "/img/vid_1771979767688.mov",
     "location": "geo:35.849187,50.981813",
-    "instagram": "https://instagram.com/tia_.cafe"
+    "instagram": "https://instagram.com/tia_.cafe",
+    "cartTtlMinutes": 120
   },
   "menu": {
     "categories": [

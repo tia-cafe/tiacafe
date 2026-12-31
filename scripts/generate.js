@@ -157,9 +157,13 @@ function generateMenu() {
     }
   });
 
+  const ttlMinutes = Number(content.homepage.cartTtlMinutes);
+  const cartTtlMs = (Number.isFinite(ttlMinutes) && ttlMinutes > 0 ? ttlMinutes : 120) * 60 * 1000;
+
   html = html.replace('{{TABS}}', tabsHTML);
   html = html.replace('{{CATEGORIES}}', categoriesHTML);
   html = html.replace(/{{CATEGORIESJS}}/g, JSON.stringify(categoriesArray));
+  html = html.replace('{{CART_TTL_MS}}', String(cartTtlMs));
 
   return html;
 }
